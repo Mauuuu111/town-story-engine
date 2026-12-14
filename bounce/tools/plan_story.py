@@ -256,7 +256,12 @@ def add_turkeys(S, b, at, actors):
                             speed=tk.get("speed", 5.5), z0=tk.get("z", 0.0))
         if tk.get("trail") in actors:                # glued to an actor's path (e.g. the person who poofed)
             src = actors[tk["trail"]]
-            keys = [(t, src.value("root.x", t), src.value("root.y", t), src.value("root.yaw", t), z, pt)
+            fw = tk.get("trail_fwd", 0.0)            # held out in front of them (studs along their facing)
+            def _fwd(t):
+                yw = math.radians(src.value("root.yaw", t))
+                return -math.sin(yw) * fw, math.cos(yw) * fw
+            keys = [(t, src.value("root.x", t) + _fwd(t)[0], src.value("root.y", t) + _fwd(t)[1],
+                     src.value("root.yaw", t), z, pt)
                     for (t, _x, _y, _yw, z, pt) in keys]
         # cooties creatures: "z_keys" [["w3", -9], ["w5", 0]] (rise out of the sand / dive), "hover": 0.3 (buzzing
         # bob for fliers), "scale_keys" [["w9", 1], ["w11", 0.2]] (shrink / grow, x the base scale)
@@ -403,6 +408,8 @@ def _fly_layer(a):
                 break
         if h <= 0.01:
             return {}
+        if getattr(actor, "perch", False):           # standing on something (top of a slide): no buzz bob
+            return {"root.z": h}
         return {"root.z": h + 0.25 * math.sin(t * 2 * math.pi * 1.6) * min(1.0, h / 1.5)}
 
 
@@ -476,6 +483,11 @@ def build_beat(plan, i):
             bug_to(actors[name], 0.0, float(st), 0.0)
     for name, h in (b.get("flying") or {}).items():     # "flying": {"fogg": 5} = starts the beat in the air
         if name in actors:
+            actors[name].fly_start = float(h)
+            fly_to(actors[name], 0.0, float(h), 0.0)
+    for name, h in (b.get("perched") or {}).items():    # "perched": {"leo": 5.15} = standing up high (no bob)
+        if name in actors:
+            actors[name].perch = True
             actors[name].fly_start = float(h)
             fly_to(actors[name], 0.0, float(h), 0.0)
     at = lambda v: _at(b, v, T0)  # noqa: E731
