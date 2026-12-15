@@ -74,6 +74,14 @@ def _evidence(b):
             ev.update({"verb:walk", "verb:run"} if tk.get("speed", 5.5) > 7 else {"verb:walk"})
         if style.partition(":")[0] in ("beetle", "ladybug", "firefly", "cootie", "queen"):  # (dog is not a bug)
             ev.add("creature:bug")
+    if b.get("statues"):
+        ev.add("statue")
+    for bz in b.get("beasts", []):                     # kaiju (tools/powers.py)
+        ev.update({"creature:beast", "creature:monster"} | ({"verb:walk"} if bz.get("walk") else set()))
+    for g in b.get("glows", []):
+        ev.add("glow:" + g.get("shape", "orb"))
+    if any((pw or {}).get("aura") for pw in (b.get("powers") or {}).values()):
+        ev.add("aura")
     if b.get("bus") is not None:
         ev.add("bus")
     life = b.get("life", [0, 0])

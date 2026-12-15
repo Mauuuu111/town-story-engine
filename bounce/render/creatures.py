@@ -8,6 +8,7 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
   queen       the Cootie Queen: crowned, angry face, purple-spotted, big wings; use scale 3.5-4.5
   dog         a friendly brown dog with floppy ears and a red collar (scale 0.8)
   gatekeeper  the maze's stone giant ("gatekeeper[:reach|:wide][:red]"); use scale 3.5-4.5
+  beast       the town monster: a shaggy brown bear-man on two legs, roaring, clawed; animated limbs; scale 2.5-3.5
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
 Used through the turkey/creature system: plan beat "turkeys": [{"id": "q", "style": "queen", "scale": 4, ...}].
@@ -16,7 +17,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "beast")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -194,9 +195,216 @@ def gatekeeper(k, pose="down", red=False):
             piv.rotation_euler = (math.radians(6), math.radians(sx * 6), 0)
 
 
+_FUR = {}
+
+
+def fur_mat(kind="dark"):
+    """Matted monster fur: streaky noise (long along z) mixing near-black / dark / brown, sheen, deep bump.
+    kind: dark (body) | light (muzzle) | claw (yellowed bone) | spine (dark bone) | maw (glowing red throat) |
+    eye (burning red)."""
+    import bpy
+    if kind in _FUR:
+        return _FUR[kind]
+    import sets as S
+    if kind in ("maw", "eye"):
+        m = S.mat("beast_" + kind, "#ff1a00" if kind == "eye" else "#ff3a00", 0.5,
+                  emit=5.0 if kind == "eye" else 3.0)
+        _FUR[kind] = m
+        return m
+    stops = {"dark": ("#050302", "#0f0805", "#24150b"), "light": ("#120a06", "#24160d", "#3a2617"),
+             "claw": ("#8a7a5a", "#c2b48e", "#e6dcbc"), "spine": ("#0d0b0a", "#1f1a16", "#3a322a")}[kind]
+    m = bpy.data.materials.new("beast_fur_" + kind)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (6.0, 6.0, 0.8) if kind in ("dark", "light") else (2, 2, 3)
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 7.0
+    nz.inputs["Detail"].default_value = 10.0
+    try:
+        nz.inputs["Distortion"].default_value = 0.8
+    except Exception:
+        pass
+    cr = nt.nodes.new("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].position, cr.color_ramp.elements[1].position = 0.32, 0.75
+    cr.color_ramp.elements[0].color = S.hexcol(stops[0])
+    cr.color_ramp.elements[1].color = S.hexcol(stops[2])
+    mid = cr.color_ramp.elements.new(0.52)
+    mid.color = S.hexcol(stops[1])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.8 if kind in ("dark", "light") else 0.25
+    L = nt.links.new
+    L(tc.outputs["Object"], mp.inputs["Vector"])
+    L(mp.outputs["Vector"], nz.inputs["Vector"])
+    L(nz.outputs["Fac"], cr.inputs["Fac"])
+    L(cr.outputs["Color"], b.inputs["Base Color"])
+    L(nz.outputs["Fac"], bump.inputs["Height"])
+    L(bump.outputs["Normal"], b.inputs["Normal"])
+    b.inputs["Roughness"].default_value = 0.9 if kind in ("dark", "light") else 0.45
+    for nm, v in (("Sheen Weight", 0.7 if kind in ("dark", "light") else 0.0), ("Specular IOR Level", 0.25)):
+        try:
+            b.inputs[nm].default_value = v
+        except Exception:
+            pass
+    try:
+        b.inputs["Sheen Tint"].default_value = S.hexcol("#4a3320")
+    except Exception:
+        pass
+    _FUR[kind] = m
+    return m
+
+
+def beast(k):
+    """The town monster (zero_power, 2026-12-15): a kaiju-sized shaggy bear-man on two legs, like the classic
+    lake-monster drawing but nightmare-scary: near-black matted fur, hunched with a huge shoulder hump, bony spines
+    down its back, a gaping mouth that glows red inside with rows of jagged teeth and long fangs, burning red eyes
+    under a heavy brow, long curved claws on its paws and feet. Units like the other creatures: about 8.6 tall at
+    scale 1 (scale 28 = ~240 studs, a skyscraper).
+    Animated pivots (empties with ob["joint"]): leg_L/R (hips), arm_L/R (shoulders), head (neck), jaw. Rest pose =
+    arms hanging, legs straight; plan_story writes per-frame rotations in the prop's "rig" keys. Signs: +x on a
+    pivot swings a limb forward / tips the head up; the jaw opens with -x; arm_L raises outward with +y, arm_R -y."""
+    import bpy
+    import random as _r
+    rng = _r.Random(11)
+    dark, light, claw = fur_mat("dark"), fur_mat("light"), fur_mat("claw")
+    spine, maw, eye = fur_mat("spine"), fur_mat("maw"), fur_mat("eye")
+
+    def fur(ob, m=None):
+        ob.data.materials[0] = m or dark
+        return ob
+
+    def pivot(name, loc, parent=None):
+        p = bpy.data.objects.new("beast_" + name, None)
+        bpy.context.scene.collection.objects.link(p)
+        p.parent = parent or k.root
+        p.location = loc
+        p["joint"] = name
+        return p
+
+    def own(objs, piv):
+        for o in objs:
+            o.parent = piv
+        return objs
+
+    def tufts(piv, centre, half, n, length=0.55, down=0.6, m=None, sides=("x", "x", "y", "-y")):
+        """Ragged matted fur tufts (cones) sticking out of a part's surface, drooping down: a shaggy silhouette."""
+        cx, cy, cz = centre
+        hx, hy, hz = half
+        out = []
+        for i in range(n):
+            side = rng.choice(sides)
+            u, v = rng.uniform(-1, 1), rng.uniform(-0.95, 0.95)
+            if side == "x":
+                sx = rng.choice((-1, 1))
+                p = (cx + sx * hx, cy + u * hy, cz + v * hz)
+                rot = (rng.uniform(-20, 20), sx * (90 + down * 60) + rng.uniform(-20, 20), 0)
+            else:
+                sy = 1 if side == "y" else -1
+                p = (cx + u * hx, cy + sy * hy, cz + v * hz)
+                rot = (-sy * (90 + down * 60) + rng.uniform(-20, 20), rng.uniform(-20, 20), 0)
+            L = length * rng.uniform(0.6, 1.5)
+            o = fur(k.cyl(0.2 * L / 0.55, L, p, "#1f120a", rot=rot, r2=0.0, sides=5, bevel=0.0), m)
+            o.parent = piv
+            o.location = p
+            out.append(o)
+        return out
+
+    def claw_cone(piv, loc, length, rot, r=0.13, bend=28):
+        """A long curved claw: a thick base cone + a thinner tip bent further (two pieces)."""
+        a = fur(k.cyl(r, length * 0.6, loc, "#cdbf9c", rot=rot, r2=r * 0.55, sides=6, bevel=0.0), claw)
+        rr = [math.radians(x) for x in rot]
+        # tip continues along the base's axis, bent 28 deg more toward the palm
+        import mathutils
+        ax = mathutils.Euler(rr).to_matrix() @ mathutils.Vector((0, 0, 1))
+        tip_loc = mathutils.Vector(loc) + ax * (length * 0.5)
+        b = fur(k.cyl(r * 0.55, length * 0.5, tuple(tip_loc), "#cdbf9c", rot=(rot[0] + bend, rot[1], rot[2]), r2=0.0,
+                      sides=6, bevel=0.0), claw)
+        return own([a, b], piv)
+
+    # ---- legs (hips at z 3.1): thick, bent, huge clawed feet
+    for sx, nm in ((-1, "L"), (1, "R")):
+        hip = pivot("leg_" + nm, (sx * 1.05, -0.2, 3.1))
+        own([fur(k.box((1.6, 1.7, 1.9), (0, 0.05, -0.75), "#1f120a", bevel=0.45)),      # thigh
+             fur(k.box((1.3, 1.4, 1.6), (0, -0.05, -2.1), "#1f120a", bevel=0.35)),       # shin
+             fur(k.box((1.7, 2.3, 0.6), (0, 0.4, -2.85), "#1f120a", bevel=0.25))], hip)  # foot
+        for j in range(4):                                                               # toe claws
+            claw_cone(hip, (-0.6 + j * 0.4, 1.5, -2.95), 1.0, (-95, 0, 0), r=0.15, bend=-28)
+        tufts(hip, (0, 0, -1.2), (0.8, 0.85, 1.2), 22, 0.75)
+    # ---- body: hunched forward under a massive shoulder hump
+    own([fur(k.box((3.6, 2.6, 2.3), (0, -0.1, 3.95), "#1f120a", rot=(10, 0, 0), bevel=0.7)),    # belly / hips
+         fur(k.box((4.4, 3.0, 2.8), (0, 0.45, 5.6), "#1f120a", rot=(24, 0, 0), bevel=0.8)),     # chest
+         fur(k.box((5.4, 2.6, 1.5), (0, 0.4, 6.55), "#1f120a", rot=(26, 0, 0), bevel=0.6)),     # shoulder hump
+         fur(k.box((2.2, 2.0, 1.2), (0, 1.3, 6.85), "#1f120a", rot=(40, 0, 0), bevel=0.45))], k.root)   # neck
+    tufts(k.root, (0, 0.2, 5.0), (2.15, 1.45, 1.7), 90, 1.1)
+    tufts(k.root, (0, 0.4, 6.6), (2.7, 1.3, 0.7), 40, 1.3, down=0.9)
+    for j in range(7):                                                                   # bony spines down the back
+        z = 7.2 - j * 0.62
+        y = -0.6 - 0.9 * math.sin(math.radians(24)) - 0.25 * j + 0.15 * j * j / 6
+        L = 2.4 - 0.22 * j
+        fur(k.cyl(0.42 - 0.03 * j, L, (0, y - L * 0.35, z + L * 0.25), "#5a4d3d", rot=(55 + 4 * j, 0, 0), r2=0.0,
+                  sides=6, bevel=0.0), spine)
+    for sx in (-1, 1):                                                                   # shoulder spikes
+        for j in range(3):
+            L = 1.3 - 0.25 * j
+            fur(k.cyl(0.26, L, (sx * (1.6 + 0.55 * j), -0.35, 7.25 - 0.25 * j), "#5a4d3d",
+                      rot=(35, sx * (25 + 14 * j), 0), r2=0.0, sides=6, bevel=0.0), spine)
+    # ---- head (neck pivot, low and forward): heavy brow, burning eyes, gaping glowing mouth
+    head = pivot("head", (0, 1.9, 6.95))
+    H = [fur(k.box((2.4, 2.0, 1.7), (0, 0.4, 0.6), "#1f120a", bevel=0.55)),                      # skull
+         fur(k.box((1.5, 1.5, 0.7), (0, 1.95, 0.5), "#3a2416", bevel=0.28), light),              # upper muzzle
+         k.sphere(0.2, (0, 2.68, 0.78), "#050505", scale=(1.4, 0.8, 0.7), rough=0.25),           # wet nose
+         fur(k.box((2.7, 0.85, 0.5), (0, 1.3, 1.28), "#120a06", rot=(-15, 0, 0), bevel=0.15)),   # heavy brow ridge
+         k.box((1.3, 1.4, 0.1), (0, 1.95, 0.14), "#4a0606", rough=0.35, bevel=0.03),            # gums / mouth roof
+         fur(k.sphere(0.5, (0, 1.05, -0.05), "#ff3a00"), maw)]                                   # fire in the throat
+    for sx in (-1, 1):
+        H.append(fur(k.sphere(0.34, (sx * 1.05, -0.05, 1.42), "#1f120a", scale=(0.9, 0.5, 1.1))))  # small torn ears
+        H.append(k.box((0.66, 0.3, 0.42), (sx * 0.62, 1.42, 1.0), "#030202", bevel=0.08))         # dark eye socket
+        H.append(fur(k.sphere(0.22, (sx * 0.62, 1.55, 0.99), "#ff1a00", scale=(1.3, 0.6, 0.75)), eye))  # burning eye
+        H.append(fur(k.box((0.9, 0.34, 0.28), (sx * 0.64, 1.62, 1.26), "#050302", rot=(0, sx * 30, 0),
+                         bevel=0.06)))                                                           # angry brow
+        H.append(fur(k.cyl(0.16, 1.2, (sx * 0.56, 2.4, -0.3), "#ece2c6", rot=(185, sx * -6, 0), r2=0.0, sides=6,
+                           bevel=0.0), claw))                                                    # big upper fang
+        for j in range(5):                                                                        # jagged upper row
+            H.append(fur(k.cyl(0.08, rng.uniform(0.3, 0.55), (sx * (0.58 - 0.05 * j), 2.2 - 0.22 * j, 0.0),
+                               "#ece2c6", rot=(180 + rng.uniform(-12, 12), rng.uniform(-10, 10), 0), r2=0.0,
+                               sides=5, bevel=0.0), claw))
+    own(H, head)
+    tufts(head, (0, 0.2, 0.75), (1.2, 1.0, 0.7), 34, 0.85, down=0.8, sides=("x", "x", "-y"))
+    jaw = pivot("jaw", (0, 0.8, 0.12), head)
+    J = [fur(k.box((1.45, 1.85, 0.55), (0, 1.0, -0.3), "#1f120a", bevel=0.22)),
+         k.box((1.15, 1.6, 0.1), (0, 1.0, 0.0), "#3a0505", rough=0.35, bevel=0.03),            # inside
+         k.box((0.7, 1.2, 0.14), (0, 0.85, 0.08), "#6a0f18", rough=0.3, bevel=0.05)]           # tongue
+    for sx in (-1, 1):
+        J.append(fur(k.cyl(0.13, 0.85, (sx * 0.52, 1.7, 0.32), "#ece2c6", rot=(-5, sx * 6, 0), r2=0.0, sides=6,
+                           bevel=0.0), claw))                                                    # lower fang
+        for j in range(4):
+            J.append(fur(k.cyl(0.08, rng.uniform(0.28, 0.45), (sx * (0.52 - 0.05 * j), 1.45 - 0.27 * j, 0.22),
+                               "#ece2c6", rot=(rng.uniform(-12, 12), rng.uniform(-10, 10), 0), r2=0.0, sides=5,
+                               bevel=0.0), claw))
+    own(J, jaw)
+    tufts(jaw, (0, 0.8, -0.5), (0.65, 0.85, 0.12), 12, 0.6, down=1.0, sides=("x", "-y"))
+    # ---- arms (shoulder pivots): long and heavy, hands to the knees, huge curved claws
+    for sx, nm in ((-1, "L"), (1, "R")):
+        sh = pivot("arm_" + nm, (sx * 2.7, 0.8, 6.3))
+        own([fur(k.box((1.5, 1.55, 2.6), (sx * 0.1, 0, -1.15), "#1f120a", bevel=0.5)),        # upper arm
+             fur(k.box((1.4, 1.45, 2.5), (sx * 0.15, 0.1, -3.4), "#1f120a", bevel=0.45)),      # forearm
+             fur(k.box((1.7, 1.3, 1.15), (sx * 0.15, 0.25, -5.0), "#1f120a", bevel=0.4))], sh)  # paw
+        for j in range(5):                                                                     # long curved claws
+            claw_cone(sh, (sx * 0.15 - 0.64 + j * 0.32, 0.45, -5.5), 2.1, (195, 0, 0), r=0.14)
+        tufts(sh, (sx * 0.12, 0.05, -2.2), (0.78, 0.78, 2.1), 30, 0.8)
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
+    if style == "beast":
+        beast(k)
+        k.root.location = loc
+        k.root.rotation_euler = (0, 0, math.radians(yaw))
+        k.root.scale = (scale, scale, scale)
+        return k.root
     if style == "beetle":
         beetle(k, cap=arg or None)
     elif style == "ladybug":

@@ -54,6 +54,7 @@ import crowd  # noqa: E402
 import setinfo  # noqa: E402
 import propinfo  # noqa: E402
 import use as U  # noqa: E402
+import powers as PW  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -481,6 +482,13 @@ def build_beat(plan, i):
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
     busy, falls, walkers, reactions = set(), [], [], []
+    beasts = PW.beasts_of(b, at, dur)                  # kaiju (tools/powers.py): needed by the verbs below
+    frozen = PW.setup_beat(b, S, actors)               # air / powers / statues
+    for bz in beasts.values():
+        g = bz.spec.get("grab")
+        if g and g["who"] in actors:
+            PW.grab_actor(S, bz, actors[g["who"]], at, g)
+            busy.add(g["who"])
     for d in b.get("do", []):
         verb = d["do"]
         t = at(d.get("at", 0.0))
@@ -489,6 +497,8 @@ def build_beat(plan, i):
             continue
         a = actors[d["who"]]
         busy.add(d["who"])
+        if PW.handle(verb, d, a, t, S, actors, beasts, at, reactions):
+            continue
         if verb in ("walk", "run", "scurry", "carry"):
             gait = "walk" if verb == "walk" else verb
             W.walk(a, t, d["to"][0], d["to"][1], scene=S, gait=gait, stop_at_end=d.get("stop", verb != "run"))
@@ -768,6 +778,8 @@ def build_beat(plan, i):
                 if tk["id"] == d.get("id"):
                     tk.setdefault("hide", d.get("at", 0.0))
     for name, a in actors.items():
+        if name in frozen:
+            continue
         if name not in busy:
             SI.hold(a, 0.0, dur, kind="alive")
         else:
@@ -784,6 +796,10 @@ def build_beat(plan, i):
         if tr < nxt - 0.3 and tr < dur - 0.4:
             A.pose(actors[d["who"]], tr, "neutral")
     add_turkeys(S, b, at, actors)
+    quakes = [(at(q[0]), at(q[1]), q[2] if len(q) > 2 else 0.03) for q in b.get("quake", [])]
+    PW.add_beasts(S, beasts, quakes)
+    for g in b.get("glows", []):
+        PW.add_glow(S, g, at)
     add_followers(S, b, at, actors, cast, i)
     for (na, nb, c0, c1) in b.get("contacts", []):  # intended touching: [["kai", "red", "w8", "w12"]] (holding hands)
         _contact(S, actors[na], actors[nb], at(c0), at(c1) if c1 != "end" else dur)
@@ -851,6 +867,38 @@ def build_beat(plan, i):
     group = list(actors.values())
     if b.get("shots"):
         for sh in b["shots"]:
+            if "cam" in sh:     # explicit camera: {"cam": {"from": [x,y,z], "to": [x,y,z] | "m:face" | actor,
+                cm = sh["cam"]  #   "fov": 40}, "at", "move", "amount", "shake", "punch", "kick", "dutch"}
+                t = at(sh.get("at", 0.0))
+                t = 0.0 if t < 0.06 else t
+                tg = cm["to"]
+                if isinstance(tg, str) and tg in actors:
+                    ta = actors[tg]
+                    tg = (ta.value("root.x", t), ta.value("root.y", t), ta.value("root.z", t) + cm.get("h", 3.5))
+                else:
+                    tg = PW.resolve(tg, beasts, t)
+                fr_ = cm["from"]
+                if isinstance(fr_, dict):       # relative to the target: {"dist", "az" (world), "el"}
+                    a_, e_ = math.radians(fr_["az"]), math.radians(fr_["el"])
+                    u = (-math.sin(a_) * math.cos(e_), math.cos(a_) * math.cos(e_), math.sin(e_))
+                    fr_ = [tg[k] + u[k] * fr_["dist"] for k in range(3)]
+                dv = [fr_[k] - tg[k] for k in range(3)]
+                dist = math.sqrt(sum(x * x for x in dv)) or 1.0
+                el = math.degrees(math.asin(max(-1.0, min(1.0, dv[2] / dist))))
+                az = math.degrees(math.atan2(-dv[0], dv[1]))
+                v = dict(tx=tg[0], ty=tg[1], tz=tg[2], dist=dist, az=az, el=el, fov=cm.get("fov", 40.0), roll=0.0,
+                         sx=0.0, sy=cm.get("sy", 0.0))
+                c = C._cut(S, t, v, [], "shot", sh.get("move", "push"), sh.get("amount", 0.15))
+                if "shake" in sh:
+                    C.shake(c, at(sh["shake"][0]), at(sh["shake"][1]),
+                            sh["shake"][2] if len(sh["shake"]) > 2 else 0.03)
+                if "kick" in sh:
+                    C.kick(c, at(sh["kick"]))
+                if "punch" in sh:
+                    C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
+                if "dutch" in sh:
+                    C.dutch(c, t, sh["dutch"])
+                continue
             on = sh.get("on")
             if isinstance(on, dict):                 # frame a spot (e.g. a turkey): invisible stand-in actor there
                 px = S.actor("_spot%d" % len(S.actors), avatar="red", x=on["x"], y=on["y"], yaw=on.get("yaw", 0))
@@ -890,13 +938,29 @@ def build_beat(plan, i):
                 c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
                            az=base_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
                            follow=sh.get("follow", False), world_az=sh.get("world_az", False))
+            if "shake" in sh:
+                C.shake(c, at(sh["shake"][0]), at(sh["shake"][1]), sh["shake"][2] if len(sh["shake"]) > 2 else 0.03)
             if "kick" in sh:
                 C.kick(c, at(sh["kick"]))
             if "punch" in sh:
                 C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
     else:
         _auto_shots(S, i, group, falls, walkers, reactions, dur)
+    _quake(S, quakes)
     return S
+
+
+def _quake(S, quakes):
+    """Camera shake on every shot of the beat inside each quake window (kaiju footfalls, explosions)."""
+    if not quakes:
+        return
+    cuts = sorted(S.cuts, key=lambda c: c[0])
+    for k, (tc, cam) in enumerate(cuts):
+        tn = cuts[k + 1][0] if k + 1 < len(cuts) else S.duration
+        for n, (q0, q1, amp) in enumerate(quakes):
+            a, b_ = max(q0, tc), min(q1, tn)
+            if b_ - a > 0.03:
+                C.shake(cam, a, b_, amp, vamp=amp * 0.6, seed=7 + n)
 
 
 def _blocked(S, t, others, samples=(0.05, 0.5)):

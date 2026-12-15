@@ -183,6 +183,204 @@ for aname, rig in rigs.items():
         BELLY[aname] = shell
         rig["collection"].objects.link(shell) if shell.name not in rig["collection"].objects else None
 
+# ---- powers (zero_power): bake "fx_actors" {name: {"statue": "gold"|"stone", "scale": 2.0, "hair_gold": t,
+#      "aura": [[t, strength 0..1], ...]}} -> statue material + size, Super-Saiyan gold hair from t, gold aura
+FX = data.get("fx_actors") or {}
+GOLDHAIR = {}       # name -> (hair objects, t, gold material)
+AURA = {}           # name -> dict(shells, flames, light, keys)
+
+
+def _rim_mat(name, color, strength, amax, power):
+    """See-through energy shell: glows only at the silhouette (fresnel), clear in the middle so the face reads."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = bsets.hexcol(color)
+    em.inputs["Strength"].default_value = strength
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.5
+    pw = nt.nodes.new("ShaderNodeMath")
+    pw.operation = "POWER"
+    pw.inputs[1].default_value = power
+    nt.links.new(lw.outputs["Facing"], pw.inputs[0])
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    mul.inputs[1].default_value = amax
+    mul.use_clamp = True
+    nt.links.new(pw.outputs[0], mul.inputs[0])
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(mul.outputs[0], mix.inputs[0])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    try:
+        m.surface_render_method = "BLENDED"
+    except Exception:
+        pass
+    m["no_haze"] = True
+    return m
+
+
+def _statue_material(src, kind):
+    m = src.copy()
+    m.name = src.name + "_" + kind
+    nt = m.node_tree
+    b = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if b is None:
+        return m
+    lo, hi = {"gold": ("#7a4a08", "#ffd86a"), "stone": ("#4a4a46", "#b8b6ae")}[kind]
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = bsets.hexcol(lo)
+    ramp.color_ramp.elements[1].color = bsets.hexcol(hi)
+    bw = nt.nodes.new("ShaderNodeRGBToBW")
+    if b.inputs["Base Color"].is_linked:
+        nt.links.new(b.inputs["Base Color"].links[0].from_socket, bw.inputs[0])
+    else:
+        bw.inputs[0].default_value = b.inputs["Base Color"].default_value
+    gain = nt.nodes.new("ShaderNodeMath")              # stretch the contrast so faces/prints still read
+    gain.operation = "MULTIPLY_ADD"
+    gain.inputs[1].default_value = 1.6
+    gain.inputs[2].default_value = 0.12
+    gain.use_clamp = True
+    nt.links.new(bw.outputs[0], gain.inputs[0])
+    nt.links.new(gain.outputs[0], ramp.inputs[0])
+    nt.links.new(ramp.outputs[0], b.inputs["Base Color"])
+    b.inputs["Metallic"].default_value = 1.0 if kind == "gold" else 0.0
+    b.inputs["Roughness"].default_value = 0.28 if kind == "gold" else 0.9
+    if kind == "gold":
+        try:
+            b.inputs["Emission Color"].default_value = bsets.hexcol("#ffcc44")
+            b.inputs["Emission Strength"].default_value = 0.12
+        except Exception:
+            pass
+    return m
+
+
+for aname, fx in FX.items():
+    rig = rigs.get(aname)
+    if rig is None:
+        continue
+    if fx.get("statue"):
+        cache = {}
+        for ob in rig["collection"].objects:
+            if ob.type != "MESH":
+                continue
+            for sl in ob.material_slots:
+                if sl.material is not None:
+                    if sl.material.name not in cache:
+                        cache[sl.material.name] = _statue_material(sl.material, fx["statue"])
+                    sl.material = cache[sl.material.name]
+    if fx.get("scale"):
+        rig["root"].scale = (fx["scale"],) * 3
+    if fx.get("hair_gold") is not None:
+        parts = set(rig["parts"].values())
+        hair = [o for o in rig["collection"].objects if o.type == "MESH" and o not in parts]
+        gm = bsets.mat(aname + "_ssj_hair", "#ffd23a", 0.35, emit=0.0)
+        bb = gm.node_tree.nodes["Principled BSDF"]
+        try:
+            bb.inputs["Emission Color"].default_value = bsets.hexcol("#ffcf2e")
+            bb.inputs["Emission Strength"].default_value = 1.1
+        except Exception:
+            pass
+        for o in hair:
+            o["_orig_mats"] = [sl.material.name if sl.material else "" for sl in o.material_slots]
+        GOLDHAIR[aname] = (hair, fx["hair_gold"], gm)
+    if fx.get("aura"):
+        root = rig["root"]
+        rng_a = __import__("random").Random(5)
+        objs, flames = [], []
+
+        def _sph(nm, sc, loc, mat):
+            me = bpy.data.meshes.new(nm)
+            import bmesh as _bm
+            bm = _bm.new()
+            _bm.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.0)
+            bm.to_mesh(me)
+            bm.free()
+            for pl in me.polygons:
+                pl.use_smooth = True
+            me.materials.append(mat)
+            o = bpy.data.objects.new(nm, me)
+            scene.collection.objects.link(o)
+            o.parent = root
+            o.location = loc
+            o.scale = sc
+            o.visible_shadow = False
+            return o
+        inner = _rim_mat(aname + "_aura_in", "#ffd84a", 3.5, 0.55, 2.2)
+        outer = _rim_mat(aname + "_aura_out", "#ffb21a", 2.5, 0.35, 1.6)
+        flame_m = _rim_mat(aname + "_aura_flame", "#ffcc33", 3.0, 0.6, 1.2)
+        objs.append(_sph(aname + "_aura_in", (1.75, 1.35, 3.3), (0, 0, 2.9), inner))
+        objs.append(_sph(aname + "_aura_out", (2.4, 1.9, 4.3), (0, 0, 3.3), outer))
+        import bmesh as _bm
+        for k_ in range(16):                       # flame tongues licking upward around the body (not in front)
+            ang = math.radians(160 + 220 * k_ / 15 + rng_a.uniform(-6, 6))     # behind + sides, never in front
+            rad = rng_a.uniform(1.6, 2.3)
+            h = rng_a.uniform(2.5, 5.0)
+            me = bpy.data.meshes.new(aname + "_flame")
+            bm = _bm.new()
+            _bm.ops.create_cone(bm, cap_ends=True, segments=8, radius1=rng_a.uniform(0.35, 0.6), radius2=0.0, depth=h)
+            bm.to_mesh(me)
+            bm.free()
+            me.materials.append(flame_m)
+            o = bpy.data.objects.new(aname + "_flame", me)
+            scene.collection.objects.link(o)
+            o.parent = root
+            o.location = (math.cos(ang) * rad, math.sin(ang) * rad * 0.8, h / 2 + rng_a.uniform(0.2, 1.6))
+            o.rotation_euler = (math.sin(ang) * -0.25, math.cos(ang) * 0.25, 0)
+            o.visible_shadow = False
+            flames.append((o, rng_a.uniform(0, 10), o.location.z, h))
+            objs.append(o)
+        L = bpy.data.lights.new(aname + "_aura_light", "POINT")
+        L.color = bsets.hexcol("#ffc83a")[:3]
+        L.shadow_soft_size = 1.5
+        L.use_shadow = False
+        lo_ = bpy.data.objects.new(aname + "_aura_light", L)
+        scene.collection.objects.link(lo_)
+        lo_.parent = root
+        lo_.location = (0, 1.5, 3.2)
+        AURA[aname] = dict(objs=objs, flames=flames, light=lo_, keys=sorted(fx["aura"]))
+
+
+def _aura_at(keys, t):
+    if not keys or t <= keys[0][0]:
+        return keys[0][1] if keys else 0.0
+    for (ta, va), (tb, vb) in zip(keys, keys[1:]):
+        if ta <= t <= tb:
+            return va + (vb - va) * (t - ta) / max(1e-6, tb - ta)
+    return keys[-1][1]
+
+
+def _powers_update(name, vis, t_now, fidx):
+    if name in GOLDHAIR:
+        hair, tg, gm = GOLDHAIR[name]
+        for o in hair:
+            for k_, sl in enumerate(o.material_slots):
+                sl.link = "OBJECT"
+                sl.material = gm if t_now >= tg else bpy.data.materials.get(o["_orig_mats"][k_])
+    if name in AURA:
+        A_ = AURA[name]
+        v = _aura_at(A_["keys"], t_now) if vis else 0.0
+        on = v > 0.02
+        for o in A_["objs"]:
+            o.hide_render = not on
+        A_["light"].hide_render = not on
+        A_["light"].data.energy = 2600.0 * v
+        if on:
+            for o, ph, z0, h in A_["flames"]:          # flicker: each tongue stretches / shrinks fast
+                f_ = 0.55 + 0.45 * abs(math.sin(fidx * 0.9 + ph)) * (0.7 + 0.3 * math.sin(fidx * 2.3 + ph * 2))
+                s_ = v * f_
+                o.scale = (max(0.05, v), max(0.05, v), max(0.05, s_))
+                o.location.z = z0 * (0.6 + 0.4 * s_)
+            pulse = 1.0 + 0.05 * math.sin(fidx * 1.7)
+            A_["objs"][0].scale = (1.75 * v * pulse, 1.35 * v * pulse, 3.3 * (0.5 + 0.5 * v) * pulse)
+            A_["objs"][1].scale = (2.4 * v / pulse, 1.9 * v / pulse, 4.3 * (0.5 + 0.5 * v) / pulse)
+
+
 # cooties bug kit (baked "bug" 0..3): green spots climb the body (0-1), antennae pop out (2), wings flap (3)
 BUGS = {}
 
@@ -590,6 +788,8 @@ def _apply_frame(scn, *_):
                 root.scale = (rad, rad, 1.0)
         if name in BUGS:
             _bug_update(name, st, vis, t_now)
+        if name in GOLDHAIR or name in AURA:
+            _powers_update(name, vis, t_now, scn.frame_current)
         if name in BELLY:
             g = st.get("girth", 0.0)
             BELLY[name].hide_render = (not vis) or g < 0.03

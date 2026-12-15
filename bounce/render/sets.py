@@ -89,6 +89,17 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     ambient=dict(color="#b48ad8", strength=0.55),
     sky=[(0.0, "#ffcf8a"), (0.05, "#ff9a62"), (0.2, "#e2607a"), (0.55, "#6a4aa8"), (1.0, "#2d2a6e")],
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
+LOOKS["doom"] = dict(          # the monster attack (zero_power): blood-orange horizon under a black-red sky, dark
+    # clouds, a low orange-red key from screen-left so faces still read, purple-red shadows, far red haze (starts
+    # far out: the kaiju is 100-300 studs away and must stay a dark silhouette, not a fogged shape)
+    exposure=0.05, sat=1.15, contrast=0.1, lift=(0.012, 0.0, 0.0),
+    bloom=0.7, bloom_threshold=0.8, bloom_size=0.65,
+    haze=dict(color="#5a1a12", start=90.0, scale=380.0, max=0.5),
+    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=2.6, elev=24.0, az=-45.0, color="#ff9a6a", angle=2.5),
+    ambient=dict(color="#7a3a5a", strength=0.6),
+    sky=[(0.0, "#ff7a2a"), (0.04, "#d8401c"), (0.16, "#7a1410"), (0.45, "#2a0609"), (1.0, "#0c0204")],
+    clouds=[(0.5, "#1a0606"), (0.75, "#4a140c")])
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
@@ -1249,6 +1260,8 @@ def prop(p, fps=24):
                 o.hide_render = not v
                 o.keyframe_insert("hide_render", frame=int(round(t * fps)) + 1)
         return r
+    if p.get("kind") == "glow":
+        return _glow(p, fps)
     if p.get("kind") in ("model", "bus", "turkey", "lib"):
         x, y, z = p.get("pos", (0, 0, 0))
         if p.get("kind") == "lib":                    # prop library (render/proplib.py, core/propinfo.py)
@@ -1283,6 +1296,14 @@ def prop(p, fps=24):
             if len(key) > 6:                  # 7th value: scale (creatures that grow / shrink)
                 r.scale = (key[6],) * 3
                 r.keyframe_insert("scale", frame=f)
+        if p.get("rig"):                      # animated creature limbs (beast): [(t, {joint: (rx, ry, rz) deg}), ...]
+            joints = {o["joint"]: o for o in _all_children(r) if o.get("joint")}
+            for t, rot in p["rig"]:
+                f = int(round(t * fps)) + 1
+                for jn, e in rot.items():
+                    if jn in joints:
+                        joints[jn].rotation_euler = tuple(math.radians(v) for v in e)
+                        joints[jn].keyframe_insert("rotation_euler", frame=f)
         wings = [o for o in _all_children(r) if o.name.startswith("bugwing")]
         if wings and p.get("path"):           # buzzing wings: flap on every frame of the path
             t_end = p["path"][-1][0]
@@ -1293,12 +1314,12 @@ def prop(p, fps=24):
                     w.rotation_euler = (0, math.radians(-sx * (30 + 25 * math.sin(i / fps * 2 * math.pi * rate))),
                                         math.radians(sx * 10))           # V-shaped, beating around 30 deg up
                     w.keyframe_insert("rotation_euler", frame=i + 1)
-        if p.get("kind") == "turkey" and p.get("path"):
+        if p.get("kind") == "turkey" and p.get("path") and not p.get("no_hide"):
             sc = p.get("scale", 1.0) * (p.get("size_mult", 1.0))
             MOVERS.append(dict(objs=_all_children(r), keys=[(k[0], k[1], k[2], k[4] if len(k) > 4 else z)
                                                              for k in p["path"]], half=(1.6 * sc, 1.6 * sc, 1.9 * sc),
                                vis=p.get("vis")))
-        if p.get("vis") and p.get("kind") != "turkey":   # timed visibility keys (turkeys: per-frame, see MOVERS)
+        if p.get("vis") and (p.get("kind") != "turkey" or p.get("no_hide")):   # timed visibility keys (turkeys: MOVERS)
             obs = _all_children(r)
             for o in obs:
                 o.hide_render = not p["vis"][0][1]
@@ -1313,6 +1334,113 @@ def prop(p, fps=24):
         x, y, z = p["pos"]
         return box(p.get("name") or "prop", (x, y, z + sz / 2), (sx, sy, sz), mat("prop", p.get("color", "#a3a2a5")),
                    p.get("yaw", 0), bevel=p.get("bevel", 0.05))
+
+
+def _glow(p, fps):
+    """Glowing energy props (tools/powers.py): beam (white-hot core + gold sheath from "from" to "to", grows out
+    over "grow" s and flickers), orb (charge ball, "keys" [[t, scale]]), ring (shockwave torus facing "normal",
+    "keys" [[t, radius]])."""
+    import bmesh
+    shape, col = p["shape"], p.get("color", "#ffd84a")
+    root = _link(bpy.data.objects.new("glow_" + shape, None))
+    parts = []
+
+    def mesh_ob(name, bm, m):
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        for pl in me.polygons:
+            pl.use_smooth = True
+        me.materials.append(m)
+        ob = _link(bpy.data.objects.new(name, me))
+        ob.parent = root
+        ob.visible_shadow = False
+        parts.append(ob)
+        return ob
+
+    core = emit_mat("glow_core", "#fffbe8", 9.0)
+    sheath = emit_mat("glow_sheath_" + col.strip("#"), col, 5.0, alpha=0.55)
+    halo = emit_mat("glow_halo_" + col.strip("#"), col, 2.5, alpha=0.18)
+    show = p.get("show", 0.0)
+    f0 = int(round(show * fps)) + 1
+    f_end = int(round(p["vis"][-1][0] * fps)) + 1 if p.get("vis") and not p["vis"][-1][1] else f0 + 4 * fps
+    if shape == "beam":
+        a, b = Vector(p["from"]), Vector(p["to"])
+        d = b - a
+        L = d.length
+        root.location = a
+        root.rotation_mode = "QUATERNION"
+        root.rotation_quaternion = d.normalized().to_track_quat("Z", "Y")
+        r = p.get("r", 2.0)
+        for nm, rr, m in (("beam_core", 0.45 * r, core), ("beam_sheath", r, sheath), ("beam_halo", 1.9 * r, halo)):
+            bm = bmesh.new()
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=rr, radius2=rr, depth=1.0)
+            bmesh.ops.translate(bm, vec=(0, 0, 0.5), verts=bm.verts)
+            mesh_ob(nm, bm, m)
+        grow = max(1, int(round(p.get("grow", 0.15) * fps)))
+        for f in range(f0, f_end + 1):
+            u = min(1.0, (f - f0 + 1) / grow)
+            w = 1.0 + 0.12 * math.sin(f * 2.1) + 0.06 * math.sin(f * 5.3)
+            root.scale = (w, w, max(0.01, L * u))
+            root.keyframe_insert("scale", frame=f)
+    elif shape == "orb":
+        root.location = p["pos"]
+        r = p.get("r", 1.0)
+        for nm, rr, m in (("orb_core", 0.55 * r, core), ("orb_glow", r, sheath), ("orb_halo", 1.8 * r, halo)):
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=rr)
+            mesh_ob(nm, bm, m)
+        keys = p.get("keys") or [[show, 1.0]]
+        for f in range(f0, f_end + 1):
+            t = (f - 1) / fps
+            v = _lerp_keys(keys, t) * (1.0 + 0.1 * math.sin(f * 2.7))
+            root.scale = (v, v, v)
+            root.keyframe_insert("scale", frame=f)
+    else:                                   # ring
+        root.location = p["pos"]
+        nrm = Vector(p.get("normal", (0, 0, 1)))
+        root.rotation_mode = "QUATERNION"
+        root.rotation_quaternion = nrm.normalized().to_track_quat("Z", "Y")
+        rr = p.get("r", 0.25)
+        bm = bmesh.new()
+        segs, ring = 48, 8
+        rows = []
+        for i in range(segs):
+            aa = 2 * math.pi * i / segs
+            row = []
+            for j in range(ring):
+                bb = 2 * math.pi * j / ring
+                row.append(bm.verts.new(((1 + rr * math.cos(bb)) * math.cos(aa), (1 + rr * math.cos(bb)) * math.sin(aa),
+                                         rr * math.sin(bb))))
+            rows.append(row)
+        for i in range(segs):
+            for j in range(ring):
+                bm.faces.new((rows[i][j], rows[(i + 1) % segs][j], rows[(i + 1) % segs][(j + 1) % ring],
+                              rows[i][(j + 1) % ring]))
+        mesh_ob("ring", bm, sheath)
+        keys = p.get("keys") or [[show, 1.0], [show + 0.5, 10.0]]
+        for f in range(f0, f_end + 1):
+            t = (f - 1) / fps
+            v = _lerp_keys(keys, t)
+            th = max(0.2, 1.0 - 0.7 * (t - keys[0][0]) / max(0.01, keys[-1][0] - keys[0][0]))
+            root.scale = (v, v, v * th)
+            root.keyframe_insert("scale", frame=f)
+    for o in parts:
+        o.hide_render = not p["vis"][0][1]
+        o.keyframe_insert("hide_render", frame=0)
+        for t, v in p["vis"]:
+            o.hide_render = not v
+            o.keyframe_insert("hide_render", frame=int(round(t * fps)) + 1)
+    return root
+
+
+def _lerp_keys(keys, t):
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (ta, va), (tb, vb) in zip(keys, keys[1:]):
+        if ta <= t <= tb:
+            return va + (vb - va) * (t - ta) / max(1e-6, tb - ta)
+    return keys[-1][1]
 
 
 # ------------------------------------------------------------------ effects

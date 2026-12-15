@@ -529,7 +529,8 @@
     "hands"
    ],
    "need": [
-    "verb:give"
+    "verb:give",
+    "verb:beam"
    ]
   },
   {
@@ -787,7 +788,10 @@
    "need": [
     "verb:fly",
     "verb:land",
-    "creature:firefly"
+    "creature:firefly",
+    "verb:dash",
+    "verb:float",
+    "verb:launch"
    ]
   },
   {
@@ -954,7 +958,8 @@
     "statue"
    ],
    "need": [
-    "prop:statue_broken"
+    "prop:statue_broken",
+    "statue"
    ]
   },
   {
@@ -994,6 +999,48 @@
     "verb:rock_race",
     "verb:run",
     "prop:finish_ribbon"
+   ]
+  },
+  {
+   "words": [
+    "monster",
+    "kaiju",
+    "beast"
+   ],
+   "need": [
+    "creature:beast"
+   ]
+  },
+  {
+   "words": [
+    "punch",
+    "punches",
+    "punched"
+   ],
+   "need": [
+    "verb:punch",
+    "verb:flurry"
+   ]
+  },
+  {
+   "words": [
+    "beam",
+    "fired",
+    "blast",
+    "blasted"
+   ],
+   "need": [
+    "verb:beam",
+    "glow:beam"
+   ]
+  },
+  {
+   "words": [
+    "aura"
+   ],
+   "need": [
+    "verb:aura",
+    "aura"
    ]
   }
  ]
