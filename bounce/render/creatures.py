@@ -211,7 +211,7 @@ def fur_mat(kind="dark"):
                   emit=5.0 if kind == "eye" else 3.0)
         _FUR[kind] = m
         return m
-    stops = {"dark": ("#050302", "#0f0805", "#24150b"), "light": ("#120a06", "#24160d", "#3a2617"),
+    stops = {"dark": ("#0e0805", "#22140b", "#46291a"), "light": ("#1e120a", "#36231a", "#55382a"),
              "claw": ("#8a7a5a", "#c2b48e", "#e6dcbc"), "spine": ("#0d0b0a", "#1f1a16", "#3a322a")}[kind]
     m = bpy.data.materials.new("beast_fur_" + kind)
     m.use_nodes = True

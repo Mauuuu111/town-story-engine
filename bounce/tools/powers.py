@@ -540,8 +540,10 @@ def setup_beat(b, S, actors):
             S.props.append(dict(kind="box", pos=(x, y, 0.0), size=(3.2 * sc + 1.0, 2.4 * sc + 1.0, base),
                                 color=st.get("base_color", "#8b8a84"), yaw=a.value("root.yaw", 0),
                                 name="pedestal", said=False, bevel=0.15))
-        if st.get("pose"):
-            A.pose(a, 0.0, st["pose"], face=st.get("face"))
-        SI.hold(a, 0.0, dur, kind="dead")
+        if st.get("pose"):                           # frozen solid: hard keys, no springs
+            a.nospring(["root", "torso", "head", "larm", "rarm", "lleg", "rleg"], -1.0, dur + 1)
+            a.key(0.0, A._full(st["pose"]))
+            if st.get("face"):
+                a.face(0.0, st["face"])
         frozen.add(name)
     return frozen

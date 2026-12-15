@@ -97,7 +97,7 @@ LOOKS["doom"] = dict(          # the monster attack (zero_power): blood-orange h
     haze=dict(color="#5a1a12", start=90.0, scale=380.0, max=0.5),
     dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
     sun=dict(energy=2.6, elev=24.0, az=-45.0, color="#ff9a6a", angle=2.5),
-    ambient=dict(color="#7a3a5a", strength=0.6),
+    ambient=dict(color="#8a4a6a", strength=0.85),
     sky=[(0.0, "#ff7a2a"), (0.04, "#d8401c"), (0.16, "#7a1410"), (0.45, "#2a0609"), (1.0, "#0c0204")],
     clouds=[(0.5, "#1a0606"), (0.75, "#4a140c")])
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,

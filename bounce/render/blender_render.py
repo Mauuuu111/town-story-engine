@@ -342,7 +342,7 @@ for aname, fx in FX.items():
         lo_ = bpy.data.objects.new(aname + "_aura_light", L)
         scene.collection.objects.link(lo_)
         lo_.parent = root
-        lo_.location = (0, 1.5, 3.2)
+        lo_.location = (0, 1.8, 4.5)
         AURA[aname] = dict(objs=objs, flames=flames, light=lo_, keys=sorted(fx["aura"]))
 
 
@@ -369,7 +369,7 @@ def _powers_update(name, vis, t_now, fidx):
         for o in A_["objs"]:
             o.hide_render = not on
         A_["light"].hide_render = not on
-        A_["light"].data.energy = 2600.0 * v
+        A_["light"].data.energy = 700.0 * v
         if on:
             for o, ph, z0, h in A_["flames"]:          # flicker: each tongue stretches / shrinks fast
                 f_ = 0.55 + 0.45 * abs(math.sin(fidx * 0.9 + ph)) * (0.7 + 0.3 * math.sin(fidx * 2.3 + ph * 2))
