@@ -1242,6 +1242,7 @@ def _sign(p, fps):
     t = sets_school.text(txt, (0, 0.2, -0.45 * sz), 1.15 * sz, "#ffffff", emit=2.5)
     t.parent = root
     root.location = (x, y, z)
+    root.rotation_euler = (math.radians(p.get("tilt", 0.0)), 0, 0)   # tilt < 0 leans the face down toward a low camera
     s0 = p.get("show", 0.0)
     for (tt, sc) in ((max(0.0, s0 - 0.01), 0.001), (s0, 0.2), (s0 + 0.12, 1.2), (s0 + 0.22, 1.0)):
         root.scale = (sc, sc, sc)
