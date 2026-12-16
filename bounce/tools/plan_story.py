@@ -100,10 +100,23 @@ class Plan:
                     j = min(k, len(words) - 1)
                 b["_wt"].append(times[j][0])
                 k = j + 1
-        for i, b in enumerate(beats):
+        # wordless closing beats ({"text": "", "dur": 4.0}) play after the last word: the video gets longer
+        n = len(beats)
+        while n > 1 and not beats[n - 1]["_wt"]:
+            n -= 1
+        for i, b in enumerate(beats[:n]):
             t0 = 0.0 if i == 0 else b["_wt"][0]
-            t1 = beats[i + 1]["_wt"][0] if i + 1 < len(beats) else dur
+            t1 = beats[i + 1]["_wt"][0] if i + 1 < n else dur
             b["_t0"], b["_t1"] = t0, t1
+        if n < len(beats):                       # the last spoken beat runs on a little past its last word
+            last = beats[n - 1]
+            last["_t1"] = min(dur, max(last["_wt"][-1] + 0.6, last["_t0"] + 0.5)) if last["_wt"] else dur
+            t = last["_t1"]
+            for b in beats[n:]:
+                b["_wt"] = [t]
+                b["_t0"], b["_t1"] = t, t + float(b.get("dur", 3.0))
+                t = b["_t1"]
+            dur = max(dur, t)
         self.duration = dur
 
     def segments(self):

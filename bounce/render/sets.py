@@ -1236,28 +1236,66 @@ def update_cutaways(cam_pos, target=None):
 
 
 def _sign(p, fps):
-    """Floating sign (plan "signs"): bold text on a dark rounded panel, facing the +y camera side, pops in."""
+    """Floating sign (plan "signs"): chunky 3D glowing letters with a thick dark outline, no panel (user
+    2026-12-16: "no red box or yellow box"). Faces the +y camera side and slams in with a wobble."""
     import sets_school
     x, y, z = p["pos"]
     sz = p.get("size", 1.0)
+    col = p.get("color", "#facc15")
     root = bpy.data.objects.new("sign", None)
     bpy.context.scene.collection.objects.link(root)
     txt = str(p["text"])
-    w = max(2.0, 0.85 * len(txt) * sz + 1.0)
-    pan = box("sign_panel", (0, 0, 0), (w, 0.25, 1.7 * sz), emit_mat("sign_panel", "#111827", 1.0), bevel=0.35)
-    pan.parent = root
-    rim = box("sign_rim", (0, -0.03, 0), (w + 0.3, 0.2, 1.7 * sz + 0.3), emit_mat("sign_rim", p.get("color", "#facc15"), 1.5),
-              bevel=0.4)
-    rim.parent = root
-    t = sets_school.text(txt, (0, 0.2, -0.45 * sz), 1.15 * sz, "#ffffff", emit=2.5)
-    t.parent = root
+    hs = 1.15 * sz                                                    # letter height
+    layers = ((0.30, "#ffffff", 3.2, 0.0, 0.10),                      # (y, colour, emit, outline, depth)
+              (0.18, col, 2.4, 0.07, 0.16),
+              (0.00, "#07070c", 0.0, 0.17, 0.22))
+    for k, (ly, c, em, off, dep) in enumerate(layers):
+        if k == 0:
+            t = sets_school.text(txt, (0, ly, -0.42 * sz), hs * 0.98, c, extrude=dep * sz, emit=em)
+            t.data.materials.clear()
+            t.data.materials.append(_grad_text_mat(col))
+        else:
+            t = sets_school.text(txt, (0, ly - k * 0.08, -0.42 * sz), hs, c, extrude=dep * sz, emit=em)
+            t.data.offset = off * sz
+        t.data.bevel_depth = 0.02 * sz if k == 0 else 0.0
+        t.visible_shadow = False
+        t.parent = root
     root.location = (x, y, z)
     root.rotation_euler = (math.radians(p.get("tilt", 0.0)), 0, 0)   # tilt < 0 leans the face down toward a low camera
     s0 = p.get("show", 0.0)
-    for (tt, sc) in ((max(0.0, s0 - 0.01), 0.001), (s0, 0.2), (s0 + 0.12, 1.2), (s0 + 0.22, 1.0)):
+    for (tt, sc, rz) in ((max(0.0, s0 - 0.01), 0.001, 0.0), (s0, 2.4, -9.0), (s0 + 0.09, 0.88, 5.0),
+                         (s0 + 0.17, 1.08, -2.5), (s0 + 0.26, 1.0, 0.0)):
         root.scale = (sc, sc, sc)
-        root.keyframe_insert("scale", frame=int(round(tt * fps)) + 1)
+        root.rotation_euler[1] = math.radians(rz)
+        f = int(round(tt * fps)) + 1
+        root.keyframe_insert("scale", frame=f)
+        root.keyframe_insert("rotation_euler", frame=f)
     return root
+
+
+def _grad_text_mat(col):
+    """Letter face: white at the top fading into the sign colour at the bottom, glowing."""
+    m = bpy.data.materials.new("sign_face")
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    nt.links.new(sep.outputs[1], ramp.inputs[0])
+    r = ramp.color_ramp
+    r.elements[0].position = 0.25
+    r.elements[0].color = tuple(hexcol(col))[:3] + (1,)
+    r.elements[1].position = 0.85
+    r.elements[1].color = (1, 1, 0.92, 1)
+    nt.links.new(ramp.outputs[0], em.inputs["Color"])
+    em.inputs["Strength"].default_value = 2.6
+    nt.links.new(em.outputs[0], out.inputs[0])
+    return m
 
 
 def prop(p, fps=24):

@@ -104,6 +104,8 @@ json.dump(amb, open(os.path.join(clip, "amb.json"), "w"))
 # ------------------------------------------------------------------ 3. word captions (one word at a time, lowercase)
 tm = json.load(open(os.path.join(clip, "timings.json")))
 words, times = tm["words"], tm["times"]
+total = max(tm["duration"], float(getattr(story, "DURATION", 0.0)) or 0.0,
+            max((sg[2] for sg in story.SEGMENTS), default=0.0))   # wordless closing beats run past the voice
 cp = os.path.join(clip, "captions.json")       # a dub (tools/dub.py): staging keeps the source words, captions
 if os.path.exists(cp):                         # show the spoken language
     c = json.load(open(cp, encoding="utf8"))
@@ -111,7 +113,7 @@ if os.path.exists(cp):                         # show the spoken language
 caps = []
 for k, w in enumerate(words):
     t0 = times[k][0]
-    t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
+    t1 = times[k + 1][0] if k + 1 < len(words) else min(total, times[k][1] + 0.5)
     text = w.strip('".,!?;:¿¡').lower()
     if text:
         caps.append([t0, t1, text, "word"])
@@ -119,7 +121,7 @@ data = dict(fps=FPS, captions=caps, effects=[])
 post.captions(fdir, data)
 
 # ------------------------------------------------------------------ 4. audio + encode
-subprocess.run([sys.executable, os.path.join(ROOT, "audio_tools", "mix.py"), "%.3f" % tm["duration"]], cwd=clip,
+subprocess.run([sys.executable, os.path.join(ROOT, "audio_tools", "mix.py"), "%.3f" % total], cwd=clip,
                check=True, env=dict(os.environ, MUSIC_DB=args.music_db))
 post.sheet(fdir, clip, FPS, per=FPS * 3, cols=8, w=120)
 silent = os.path.join(clip, "silent.mp4")
