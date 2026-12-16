@@ -1,0 +1,9 @@
+{
+  "use": "classroom, class, desks, teacher, chalkboard, lesson, school room, test",
+  "look": "hall",
+  "surface": "tile",
+  "ambience": null,
+  "stage": [-14, -6, 14, 10],
+  "lanes": [],
+  "spots": [[-12, 0.2, 0], [4, 0.2, 0], [12, 6.2, 0], [-4, 6.2, 0]]
+}

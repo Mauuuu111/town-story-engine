@@ -1,0 +1,9 @@
+{
+  "use": "town square, plaza, clock tower, noon, fountain, city center, downtown",
+  "look": "day",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-16, -6, 16, 8],
+  "lanes": [[-50, 4.0, 50, 4.0], [-50, -8.0, 50, -8.0]],
+  "spots": [[-14, 2, 20], [14, 3, -20], [-8, -10, 10], [10, -9, -10]]
+}

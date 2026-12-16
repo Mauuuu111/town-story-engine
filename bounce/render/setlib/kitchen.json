@@ -1,0 +1,9 @@
+{
+  "use": "kitchen, home, house inside, mom, cooking, breakfast, family, inside the house",
+  "look": "room",
+  "surface": "tile",
+  "ambience": null,
+  "stage": [-8, -4, 10, 8],
+  "lanes": [],
+  "spots": [[-11, 7, 160], [12, 4, 230]]
+}

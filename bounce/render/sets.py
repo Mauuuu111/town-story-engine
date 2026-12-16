@@ -100,6 +100,16 @@ LOOKS["doom"] = dict(          # the monster attack (zero_power): blood-orange h
     ambient=dict(color="#8a4a6a", strength=0.85),
     sky=[(0.0, "#ff7a2a"), (0.04, "#d8401c"), (0.16, "#7a1410"), (0.45, "#2a0609"), (1.0, "#0c0204")],
     clouds=[(0.5, "#1a0606"), (0.75, "#4a140c")])
+LOOKS["eclipse"] = dict(       # the Sky Eye (sky_eye): the sky goes black-purple at noon, a cold blue-violet key so
+    # faces still read, lit windows, the eye's own orange glow does the rest
+    exposure=0.1, sat=1.15, contrast=0.1, lift=(0.0, 0.0, 0.012),
+    bloom=0.75, bloom_threshold=0.8, bloom_size=0.65,
+    haze=dict(color="#120c24", start=80.0, scale=320.0, max=0.55),
+    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=2.2, elev=40.0, az=-40.0, color="#9a8cff", angle=2.5),
+    ambient=dict(color="#5a4a9a", strength=0.8),
+    sky=[(0.0, "#3a1a4a"), (0.05, "#24103a"), (0.2, "#120824"), (0.5, "#070312"), (1.0, "#020108")],
+    clouds=[(0.5, "#0c0618"), (0.75, "#2a1640")])
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
@@ -1397,6 +1407,97 @@ def _glow(p, fps):
             v = _lerp_keys(keys, t) * (1.0 + 0.1 * math.sin(f * 2.7))
             root.scale = (v, v, v)
             root.keyframe_insert("scale", frame=f)
+    elif shape == "eye":                    # the Sky Eye (sky_eye series): a giant eyeball in a storm-cloud ring.
+        # "pos" centre, "R" radius, "keys" [[t, open 0..1, tx, ty, tz], ...] = lids open + where it looks.
+        root.location = p["pos"]
+        R = p.get("R", 30.0)
+        gaze = _link(bpy.data.objects.new("eye_gaze", None))
+        gaze.parent = root
+        gaze.rotation_mode = "QUATERNION"
+        sclera = mat("eye_sclera", "#e9d6c4", 0.35, emit=0.08)
+        iris_m = emit_mat("eye_iris_" + col.strip("#"), col, 1.5)
+        ring_m = mat("eye_ring", "#2a0800", 0.4)
+        pupil_m = mat("eye_pupil", "#050205", 0.2)
+        vein_m = emit_mat("eye_vein", "#b0101e", 0.9)
+        lid_m = _noise_mat("eye_lid", "#2a1f2c", "#46344a", scale=3.0, rough=0.8, bump=0.4)
+        cloud_m = _noise_mat("eye_cloud", "#1b1824", "#3a3346", scale=2.0, rough=0.95, bump=0.3)
+
+        def sphere(name, rr, m, parent, cut=None, seg=(32, 18)):
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=seg[0], v_segments=seg[1], radius=rr)
+            if cut:
+                bmesh.ops.delete(bm, geom=[v for v in bm.verts if not cut(v.co)], context="VERTS")
+            ob = mesh_ob(name, bm, m)
+            ob.parent = parent
+            return ob
+
+        sphere("eye_ball", R, sclera, gaze)
+        iris = sphere("eye_iris", 0.46 * R, iris_m, gaze)
+        iris.scale = (1.0, 1.0, 0.25)
+        iris.location = (0, 0, 0.9 * R)
+        halo = sphere("eye_irisring", 0.5 * R, ring_m, gaze)
+        halo.scale = (1.0, 1.0, 0.18)
+        halo.location = (0, 0, 0.88 * R)
+        pup = sphere("eye_pupil", 0.2 * R, pupil_m, gaze)
+        pup.scale = (0.4, 1.7, 0.3)
+        pup.location = (0, 0, 1.0 * R)
+        for k in range(10):                                         # red veins on the white
+            a = 2 * math.pi * k / 10 + 0.3
+            v = box("eye_vein", (0, 0, 0), (0.04 * R, 0.3 * R, 0.03 * R), vein_m, bevel=0)
+            v.parent = gaze
+            vd = Vector((math.cos(a) * 0.72, math.sin(a) * 0.72, 0.66)).normalized() * 0.99 * R
+            v.location = tuple(vd)
+            v.rotation_euler = (0, 0, a - math.pi / 2)
+            v.rotation_euler[0] = 0.0
+            parts.append(v)
+        lids = []
+        for sgn in (1, -1):                                         # upper / lower lid: front quarter shells
+            pv = _link(bpy.data.objects.new("eye_lidpivot", None))
+            pv.parent = gaze
+            sphere("eye_lid", 1.07 * R, lid_m, pv, cut=lambda c, s=sgn: c.z >= -0.05 * R and s * c.y >= -0.02 * R)
+            lids.append((pv, sgn))
+        cl = _link(bpy.data.objects.new("eye_clouds", None))
+        cl.parent = root
+        for k in range(26):                                         # storm-cloud ring around it
+            a = 2 * math.pi * k / 26
+            rr = R * (0.55 + 0.25 * ((k * 7) % 5) / 4)
+            c = sphere("eye_cloud", rr, cloud_m, cl, seg=(12, 8))
+            c.location = (math.cos(a) * 1.75 * R, math.sin(a) * 1.75 * R, (0.25 * ((k * 3) % 4) - 0.4) * R)
+            c.visible_shadow = False
+        lamp = bpy.data.lights.new("eye_light", "POINT")
+        lamp.color = tuple(hexcol(col))[:3]
+        lamp.energy = p.get("light", 6.0e5)
+        lamp.shadow_soft_size = R
+        lo = _link(bpy.data.objects.new("eye_light", lamp))
+        lo.parent = root
+        lo.location = (0, 0, -1.4 * R)
+        parts.append(lo)
+        keys = p.get("keys") or [[show, 1.0, 0.0, 0.0, 0.0]]
+
+        def kv(t):
+            if t <= keys[0][0]:
+                return keys[0][1:]
+            for (t0, *a0), (t1, *a1) in zip(keys, keys[1:]):
+                if t0 <= t <= t1:
+                    u = (t - t0) / max(1e-6, t1 - t0)
+                    u = u * u * (3 - 2 * u)
+                    return [x + (y - x) * u for x, y in zip(a0, a1)]
+            return keys[-1][1:]
+        for f in range(f0, f_end + 1):
+            t = (f - 1) / fps
+            op, tx, ty, tz = kv(t)
+            d = Vector((tx, ty, tz)) - Vector(p["pos"])
+            if d.length < 1e-3:
+                d = Vector((0, 0, -1))
+            gaze.rotation_quaternion = d.normalized().to_track_quat("Z", "Y")
+            gaze.keyframe_insert("rotation_quaternion", frame=f)
+            for pv, sgn in lids:
+                pv.rotation_euler = (-sgn * math.radians(78) * op, 0, 0)
+                pv.keyframe_insert("rotation_euler", frame=f)
+            cl.rotation_euler = (0, 0, t * 0.15)
+            cl.keyframe_insert("rotation_euler", frame=f)
+            lamp.energy = p.get("light", 6.0e5) * max(0.05, op)
+            lamp.keyframe_insert("energy", frame=f)
     else:                                   # ring
         root.location = p["pos"]
         nrm = Vector(p.get("normal", (0, 0, 1)))
