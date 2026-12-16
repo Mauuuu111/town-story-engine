@@ -70,6 +70,9 @@ def _evidence(b):
         style = str(tk.get("style", "turkey"))
         ev.add("creature:" + style)
         ev.add("creature:" + style.partition(":")[0])
+        zk = tk.get("z_keys") or []
+        if len(zk) > 1 and zk[-1][1] < zk[0][1] - 3:     # creatures dropping out of the sky (birds falling)
+            ev.add("verb:fall")
         if tk.get("walk"):                               # a creature walking counts as walking (the Gatekeeper)
             ev.update({"verb:walk", "verb:run"} if tk.get("speed", 5.5) > 7 else {"verb:walk"})
         if style.partition(":")[0] in ("beetle", "ladybug", "firefly", "cootie", "queen"):  # (dog is not a bug)
@@ -82,7 +85,7 @@ def _evidence(b):
         ev.add("glow:" + g.get("shape", "orb"))
     if any((pw or {}).get("aura") for pw in (b.get("powers") or {}).values()):
         ev.add("aura")
-    if b.get("bus") is not None:
+    if b.get("bus") is not None or any(p.get("bus") for p in b.get("props", [])):
         ev.add("bus")
     life = b.get("life", [0, 0])
     if b.get("followers") or (life and sum(life) >= 6):

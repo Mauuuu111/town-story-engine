@@ -90,6 +90,8 @@ SEATS = {
     "school_front": {"bench": (30.0, 3.9, 0.0, 1.6)},
     "bedroom": {"bed": (-5.9, -3.0, -90.0, 2.5)},
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
+    "classroom": {"desk%d" % (i + 1): (x, y + 2.2, 180.0, 1.72) for i, (x, y) in enumerate(
+        [(x, y) for y in (-4.0, 2.0, 8.0) for x in (-12.0, -4.0, 4.0, 12.0)])},
 }
 SWING_SEATS = ((-2.2, 0.0), (2.2, 0.0))       # seat offsets inside a swing_set prop; seat top 1.66
 
