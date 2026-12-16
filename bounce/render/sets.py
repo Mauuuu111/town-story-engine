@@ -1383,9 +1383,14 @@ def _glow(p, fps):
         root.rotation_mode = "QUATERNION"
         root.rotation_quaternion = d.normalized().to_track_quat("Z", "Y")
         r = p.get("r", 2.0)
-        for nm, rr, m in (("beam_core", 0.45 * r, core), ("beam_sheath", r, sheath), ("beam_halo", 1.9 * r, halo)):
+        layers = (("beam_core", 0.45 * r, 0.45 * r, core), ("beam_sheath", r, r, sheath), ("beam_halo", 1.9 * r, 1.9 * r, halo))
+        if p.get("style") == "tractor":         # see-through abduction beam: thin top, wide pale cone at the ground
+            layers = (("beam_core", 0.12 * r, 0.12 * r, emit_mat("tractor_core_" + col.strip("#"), col, 1.4, alpha=0.35)),
+                      ("beam_sheath", 0.5 * r, r, emit_mat("tractor_cone_" + col.strip("#"), col, 0.7, alpha=0.11)),
+                      ("beam_halo", 0.7 * r, 1.35 * r, emit_mat("tractor_halo_" + col.strip("#"), col, 0.35, alpha=0.05)))
+        for nm, rr, rr2, m in layers:
             bm = bmesh.new()
-            bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=rr, radius2=rr, depth=1.0)
+            bmesh.ops.create_cone(bm, cap_ends=False, segments=24, radius1=rr, radius2=rr2, depth=1.0)
             bmesh.ops.translate(bm, vec=(0, 0, 0.5), verts=bm.verts)
             mesh_ob(nm, bm, m)
         grow = max(1, int(round(p.get("grow", 0.15) * fps)))
