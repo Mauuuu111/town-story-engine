@@ -1,12 +1,13 @@
 # The Sky Eye (Part 1 of 3)
-length: 60 s | words: 186 (Adam voice at 1.2x runs about 3.2 words/s)
+length: 60 s | words: 192 (Adam voice at 1.2x runs about 3.2 words/s)
 rule: In this town, gods get taken by the sky forever.
 loophole: the Eye blinks once a day for exactly one second -> Leo acts during the blink (pays off in part 3)
-cast: I (Leo, new), Finn (little brother, new), Mia (new), Jax, the Sky Eye (new giant creature)
+cast: I (Leo, new), Finn (brother, new), Lily (sister, new), Mom (new), Mia (new), Jax, the Sky Eye (new giant creature)
+new areas: city streets with tall buildings, town square + clock tower, classroom, kitchen at home
 score: 17/22
 
 ## Script
-In this town, gods get taken by the sky forever. Every day at noon, a giant eye opens in the clouds. It scans everyone's power. It's never wrong. Jax can lift a school bus. Mia can fly. Normal powers are fine. But last year, a kid started glowing gold. The eye beamed him up, and he never came back. I'm Leo, and my power is officially nothing. Everyone feels sorry for me. Even my little brother, Finn. He thinks I'm the weakest kid alive. But it's a lie. I'm a god. When I sneeze, the whole town shakes. When I yawn, birds fall out of the sky. So every day at noon, I hide under my bed and hold my breath. But the eye has one weakness. It blinks once a day, for exactly one second. Today, Finn chased his ball into the street. The school bus didn't stop. It was one minute to noon. I had one choice. I stopped the bus with one finger. Finn stared at me. Then the clock hit noon. The sky turned black. And the eye opened, right above me.
+In this town, gods get taken by the sky forever. Every day at noon, a giant eye opens over the city. It scans everyone's power. Jax can lift a school bus. Mia can fly. Normal powers are fine. But last year, a kid started glowing gold. The eye beamed him up, and he never came back. I'm Leo, and my power is officially nothing. Mom says that's a good thing. My brother Finn and sister Lily think I'm weak. But it's a lie. I'm a god. When I sneeze in class, the whole school shakes. When I yawn, birds fall out of the sky. So at noon, I hide under my desk and hold my breath. But the eye has one weakness. It blinks once a day, for exactly one second. Today, Finn chased his ball into the street. A bus was coming, and it wasn't stopping. It was one minute to noon. I stopped the bus with one finger. Lily and Finn stared at me. Then the clock hit noon. The sky turned black. The eye opened, right above us. It looked at me. Then it took Finn and Lily instead.
 
 ## Pictures
 | sentence | objects | places | actions | engine has it? |
