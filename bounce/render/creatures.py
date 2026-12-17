@@ -17,7 +17,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "beast")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "beast", "stalker")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -396,11 +396,148 @@ def beast(k):
         tufts(sh, (sx * 0.12, 0.05, -2.2), (0.78, 0.78, 2.1), 30, 0.8)
 
 
+def stalker(k):
+    """Blind sound-hunter (silent_town, 2026-12-17): tall, gaunt and armoured in glossy grey-black plates, no eyes,
+    a long smooth skull, huge ribbed ear fans swept back along the head, a split lower jaw full of needle teeth and
+    arms so long the blade fingers drag on the ground. Same pivots as beast (leg_L/R, arm_L/R, head, jaw), so every
+    beast pose, walk, grab and move works; about 9 tall at scale 1 (scale 1.6 = ~14 studs, three kids tall)."""
+    import bpy
+    import random as _r
+    import sets as S
+    rng = _r.Random(23)
+    shell = _chitin("shell", ("#0b0c0e", "#1d2024", "#3c4249"), 0.32)
+    plate = _chitin("plate", ("#15171a", "#2b3036", "#565d66"), 0.25)
+    bone = fur_mat("claw")
+    flesh = _chitin("flesh", ("#2a0d10", "#4d1a1f", "#7d3a40"), 0.4)
+    mouth = S.mat("stalker_throat", "#3a0508", 0.5, emit=0.6)
+
+    def m(ob, mm):
+        ob.data.materials[0] = mm
+        return ob
+
+    def pivot(name, loc, parent=None):
+        p = bpy.data.objects.new("beast_" + name, None)
+        bpy.context.scene.collection.objects.link(p)
+        p.parent = parent or k.root
+        p.location = loc
+        p["joint"] = name
+        return p
+
+    def own(objs, piv):
+        for o in objs:
+            o.parent = piv
+        return objs
+
+    def blade(piv, loc, length, rot, r=0.09):
+        return own([m(k.cyl(r, length, loc, "#cdbf9c", rot=rot, r2=0.0, sides=5, bevel=0.0), bone)], piv)
+
+    # ---- legs: thin, segmented, bent; three long toe blades
+    for sx, nm in ((-1, "L"), (1, "R")):
+        hip = pivot("leg_" + nm, (sx * 1.05, -0.2, 3.1))
+        own([m(k.box((0.8, 0.85, 1.9), (0, 0.35, -0.8), "#222222", rot=(-14, 0, 0), bevel=0.25), shell),
+             m(k.box((0.9, 0.6, 0.5), (0, 0.65, -1.7), "#333333", bevel=0.2), plate),             # knee plate
+             m(k.box((0.6, 0.65, 1.6), (0, 0.15, -2.35), "#222222", rot=(16, 0, 0), bevel=0.2), shell),
+             m(k.box((1.0, 1.2, 0.35), (0, 0.45, -3.0), "#222222", bevel=0.12), shell)], hip)
+        for j in (-1, 0, 1):
+            blade(hip, (j * 0.35, 1.0, -3.08), 1.1, (-96, 0, j * 14), r=0.1)
+    # ---- torso: narrow, hunched, armoured rib plates and a ridge of back plates
+    own([m(k.box((1.7, 1.3, 1.5), (0, -0.05, 3.9), "#222222", rot=(8, 0, 0), bevel=0.45), shell),       # pelvis
+         m(k.box((2.2, 1.7, 2.4), (0, 0.45, 5.4), "#222222", rot=(28, 0, 0), bevel=0.55), shell),       # chest
+         m(k.box((4.6, 1.5, 0.9), (0, 0.55, 6.45), "#333333", rot=(26, 0, 0), bevel=0.4), plate),       # shoulder yoke
+         m(k.box((1.0, 1.4, 1.0), (0, 1.35, 6.75), "#222222", rot=(45, 0, 0), bevel=0.3), shell)], k.root)   # neck
+    for j in range(5):                                                                    # rib plates (front)
+        z = 4.55 + j * 0.42
+        own([m(k.box((2.35 - 0.05 * j, 0.25, 0.22), (0, 1.12 + 0.22 * j, z), "#333333", rot=(28, 0, 0), bevel=0.08),
+               plate)], k.root)
+    for j in range(8):                                                                    # back ridge plates
+        z = 7.0 - j * 0.48
+        y = -0.55 - 0.18 * j + 0.02 * j * j
+        own([m(k.box((0.35, 0.9 - 0.05 * j, 0.35), (0, y, z), "#333333", rot=(50, 0, 0), bevel=0.08), plate)], k.root)
+    # ---- head: long eyeless skull, ear fans swept back, no eyes at all
+    head = pivot("head", (0, 1.9, 6.95))
+    H = [m(k.sphere(0.85, (0, 0.9, 0.55), "#222222", scale=(0.95, 1.9, 0.8)), shell),               # long skull
+         m(k.box((1.35, 1.6, 0.35), (0, 1.55, 0.98), "#333333", rot=(-8, 0, 0), bevel=0.15), plate),  # crown plate
+         m(k.box((1.2, 1.2, 0.45), (0, 2.2, 0.22), "#222222", bevel=0.18), shell),                 # upper jaw
+         m(k.box((1.0, 1.0, 0.1), (0, 2.25, -0.02), "#330000", rough=0.4, bevel=0.03), mouth)]     # mouth roof
+    for sx in (-1, 1):
+        for j in range(6):                                                                # upper needle teeth
+            H.append(m(k.cyl(0.05, rng.uniform(0.35, 0.6), (sx * (0.5 - 0.02 * j), 2.7 - 0.18 * j, -0.05),
+                             "#e8dcc0", rot=(180 + rng.uniform(-10, 10), rng.uniform(-8, 8), 0), r2=0.0, sides=5,
+                             bevel=0.0), bone))
+        fan = bpy.data.objects.new("stalker_fan", None)                                   # ribbed ear fan
+        bpy.context.scene.collection.objects.link(fan)
+        fan.parent = head
+        fan.location = (sx * 0.75, 0.6, 0.75)
+        fan.rotation_euler = (math.radians(-20), math.radians(sx * 35), math.radians(sx * -25))
+        for r in range(5):                                                                # ribs + membrane
+            a = math.radians(-50 + r * 25)
+            L = 2.2 - abs(r - 2) * 0.3
+            rib = m(k.cyl(0.07, L, (0, -math.cos(a) * L / 2, math.sin(a) * L / 2), "#333333",
+                          rot=(90 + math.degrees(a), 0, 0), r2=0.02, sides=5, bevel=0.0), plate)
+            rib.parent = fan
+            mem = m(k.box((0.04, L * 0.92, 0.42), (0, -math.cos(a) * L / 2, math.sin(a) * L / 2), "#4d1a1f",
+                          rot=(math.degrees(a), 0, 0), bevel=0.0), flesh)                   # membrane strip
+            mem.parent = fan
+    own(H, head)
+    jaw = pivot("jaw", (0, 1.4, 0.15), head)
+    J = [m(k.box((1.25, 1.6, 0.4), (0, 0.85, -0.25), "#222222", bevel=0.15), shell),
+         m(k.box((1.0, 1.35, 0.08), (0, 0.85, 0.0), "#330000", rough=0.4, bevel=0.02), mouth)]
+    for sx in (-1, 1):
+        for j in range(5):
+            J.append(m(k.cyl(0.05, rng.uniform(0.3, 0.5), (sx * (0.48 - 0.02 * j), 1.55 - 0.2 * j, 0.15),
+                             "#e8dcc0", rot=(rng.uniform(-10, 10), rng.uniform(-8, 8), 0), r2=0.0, sides=5,
+                             bevel=0.0), bone))
+    own(J, jaw)
+    # ---- arms: very long and thin, three blade fingers that reach the ground
+    for sx, nm in ((-1, "L"), (1, "R")):
+        sh = pivot("arm_" + nm, (sx * 2.7, 0.8, 6.3))
+        own([m(k.box((0.9, 0.9, 0.7), (sx * 0.05, 0, 0.1), "#333333", bevel=0.25), plate),          # shoulder cap
+             m(k.box((0.55, 0.6, 2.7), (sx * 0.05, 0, -1.4), "#222222", bevel=0.2), shell),
+             m(k.sphere(0.36, (sx * 0.05, 0.05, -2.85), "#333333"), plate),                          # elbow knob
+             m(k.box((0.45, 0.5, 2.6), (sx * 0.05, 0.1, -4.2), "#222222", bevel=0.18), shell),
+             m(k.box((0.7, 0.45, 0.5), (sx * 0.05, 0.15, -5.65), "#222222", bevel=0.15), shell)], sh)
+        for j in (-1, 0, 1):
+            blade(sh, (sx * 0.05 + j * 0.24, 0.2, -6.7), 1.9, (180 + j * 3, j * 8, 0), r=0.08)
+
+
+def _chitin(kind, stops, rough):
+    """Glossy insect / armour shell: mottled noise in three greys, sharp highlights, fine bump."""
+    import bpy
+    key = "chitin_" + kind
+    if key in _FUR:
+        return _FUR[key]
+    import sets as S
+    m = bpy.data.materials.new("stalker_" + kind)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 1.6
+    nz.inputs["Detail"].default_value = 2.0
+    cr = nt.nodes.new("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].position, cr.color_ramp.elements[1].position = 0.42, 0.62
+    cr.color_ramp.elements[0].color = S.hexcol(stops[0])
+    cr.color_ramp.elements[1].color = S.hexcol(stops[2])
+    cr.color_ramp.elements.new(0.52).color = S.hexcol(stops[1])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.12
+    L = nt.links.new
+    L(tc.outputs["Object"], nz.inputs["Vector"])
+    L(nz.outputs["Fac"], cr.inputs["Fac"])
+    L(cr.outputs["Color"], b.inputs["Base Color"])
+    L(nz.outputs["Fac"], bump.inputs["Height"])
+    L(bump.outputs["Normal"], b.inputs["Normal"])
+    b.inputs["Roughness"].default_value = rough
+    _FUR[key] = m
+    return m
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
-    if style == "beast":
-        beast(k)
+    if style in ("beast", "stalker"):
+        (stalker if style == "stalker" else beast)(k)
         k.root.location = loc
         k.root.rotation_euler = (0, 0, math.radians(yaw))
         k.root.scale = (scale, scale, scale)

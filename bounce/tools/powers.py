@@ -265,7 +265,7 @@ def add_beasts(S, beasts, quakes):
             vis.append([bz.show, True])
         if bz.hide is not None:
             vis.append([bz.hide, False])
-        S.props.append(dict(kind="turkey", style="beast", pos=(bz.x0, bz.y0, 0.0), yaw=bz.yaw0, scale=bz.scale,
+        S.props.append(dict(kind="turkey", style=bz.spec.get("style", "beast"), pos=(bz.x0, bz.y0, 0.0), yaw=bz.yaw0, scale=bz.scale,
                             path=path, rig=rig, vis=vis, no_hide=True, name="monster"))
         if bz.spec.get("stomp", True):
             for t, side in bz.footfalls:
