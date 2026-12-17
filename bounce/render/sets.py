@@ -86,7 +86,7 @@ LOOKS["dread"] = dict(         # silent_town: a dead town at night, cold desatur
     haze=dict(color="#1a2230", start=25.0, scale=120.0, max=0.75),
     dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
     sun=dict(energy=1.3, elev=35.0, az=-35.0, color="#a9bbff", angle=2.0),
-    ambient=dict(color="#3a4766", strength=0.55), lights=0.25, night=True)
+    ambient=dict(color="#3a4766", strength=0.75), lights=0.25, night=True)
 LOOKS["dread_in"] = dict(      # silent_town indoors: lights off, one warm lamp, cold moonlight from the windows
     exposure=0.0, sat=0.8, contrast=0.1, lift=(0.0, 0.0, 0.01),
     bloom=0.55, bloom_threshold=0.85, bloom_size=0.6, haze=None,

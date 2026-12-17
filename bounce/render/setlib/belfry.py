@@ -86,8 +86,9 @@ def build(rng, lk):
     C.box((0, 0, H + 0.25), (X1 - X0 + 40, Y1 - Y0 + 40, 0.5), beam)
     cutaway(C.build(shadows=False), (0, 0, H), (0, 0, -1))
     # light: cold moonlight through the openings + one dim lantern on the left pier
-    K.area_light((0, -10.0, 15.0), (20.0, 10.0), 2600.0, "#9fb4ff", shadow=True, rot=(math.radians(-50), 0, 0))
-    S.point((2.0, 6.0, 14.0), "#8fa4ef", 900.0, 3.0)                       # cold fill from above
+    K.area_light((0, -10.0, 15.0), (20.0, 10.0), 4200.0, "#9fb4ff", shadow=True, rot=(math.radians(-50), 0, 0))
+    S.point((2.0, 6.0, 14.0), "#8fa4ef", 1600.0, 3.0)                      # cold fill from above
+    S.point((7.0, 5.0, -3.0), "#7f9cff", 1400.0, 1.0)                      # cold glow up the stair shaft
     K.area_light((-14.0, 0, 9.0), (10.0, 20.0), 300.0, "#8fa4ef", shadow=False, rot=(0, math.radians(70), 0))
     L = Batch("bel_lantern")
     L.box((-10.6, -8.0, 7.0), (0.6, 0.6, 0.9), emit_mat("bel_lamp", "#ffb35c", 4.0))

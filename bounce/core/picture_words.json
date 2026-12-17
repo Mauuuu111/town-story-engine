@@ -203,7 +203,8 @@
     "set:bedroom",
     "set:maze_deadend",
     "set:maze_exit",
-    "prop:door_leaf"
+    "prop:door_leaf",
+    "set:driveway"
    ]
   },
   {
@@ -312,7 +313,8 @@
     "staircase"
    ],
    "need": [
-    "prop:stairs"
+    "prop:stairs",
+    "set:belfry"
    ]
   },
   {
@@ -411,7 +413,9 @@
    ],
    "need": [
     "set:school_front",
-    "set:driveway"
+    "set:driveway",
+    "set:city_street",
+    "set:town_square"
    ]
   },
   {
@@ -525,8 +529,7 @@
    "words": [
     "gave",
     "give",
-    "handed",
-    "hands"
+    "handed"
    ],
    "need": [
     "verb:give",
@@ -1041,6 +1044,19 @@
    "need": [
     "verb:aura",
     "aura"
+   ]
+  },
+  {
+   "words": [
+    "hands"
+   ],
+   "need": [
+    "verb:give",
+    "verb:beam",
+    "verb:point",
+    "verb:wave",
+    "verb:pose",
+    "verb:hug"
    ]
   }
  ]

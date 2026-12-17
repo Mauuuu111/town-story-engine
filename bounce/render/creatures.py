@@ -405,8 +405,8 @@ def stalker(k):
     import random as _r
     import sets as S
     rng = _r.Random(23)
-    shell = _chitin("shell", ("#0b0c0e", "#1d2024", "#3c4249"), 0.32)
-    plate = _chitin("plate", ("#15171a", "#2b3036", "#565d66"), 0.25)
+    shell = _chitin("shell", ("#262b33", "#4a535f", "#86919e"), 0.28)
+    plate = _chitin("plate", ("#30363f", "#59636f", "#9aa5b2"), 0.22)
     bone = fur_mat("claw")
     flesh = _chitin("flesh", ("#2a0d10", "#4d1a1f", "#7d3a40"), 0.4)
     mouth = S.mat("stalker_throat", "#3a0508", 0.5, emit=0.6)
