@@ -80,6 +80,19 @@ LOOKS["room"] = dict(          # bedroom: warm lamp + window daylight
     dof=((16.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
     sun=dict(energy=0.0, elev=40.0, az=-30.0, color="#fff1dc", angle=4.0, shadow=False),
     ambient=dict(color="#f6ecf0", strength=0.6), lights=1.0)
+LOOKS["dread"] = dict(         # silent_town: a dead town at night, cold desaturated moonlight, grey-blue haze
+    exposure=0.0, sat=0.72, contrast=0.12, lift=(0.0, 0.004, 0.012),
+    bloom=0.5, bloom_threshold=0.85, bloom_size=0.6,
+    haze=dict(color="#1a2230", start=25.0, scale=120.0, max=0.75),
+    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=1.3, elev=35.0, az=-35.0, color="#a9bbff", angle=2.0),
+    ambient=dict(color="#3a4766", strength=0.55), lights=0.25, night=True)
+LOOKS["dread_in"] = dict(      # silent_town indoors: lights off, one warm lamp, cold moonlight from the windows
+    exposure=0.0, sat=0.8, contrast=0.1, lift=(0.0, 0.0, 0.01),
+    bloom=0.55, bloom_threshold=0.85, bloom_size=0.6, haze=None,
+    dof=((16.0, 1.5), (10.0, 5.0), (5.5, 8.0)),
+    sun=dict(energy=0.0, elev=40.0, az=40.0, color="#9fb4ff", angle=4.0, shadow=False),
+    ambient=dict(color="#4a5a8a", strength=0.7), lights=0.35, night=True)
 LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long shadows (the maze gates closing)
     exposure=0.05, sat=1.15, contrast=0.06, lift=(0.01, 0.0, 0.0),
     bloom=0.45, bloom_threshold=0.85, bloom_size=0.6,

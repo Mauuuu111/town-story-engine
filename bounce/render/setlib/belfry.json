@@ -1,0 +1,9 @@
+{
+  "use": "clock tower top, belfry, bell tower, bell, rope, tower stairs, inside the clock tower",
+  "look": "dread_in",
+  "surface": "wood",
+  "ambience": null,
+  "stage": [-9, -8, 9, 9],
+  "lanes": [],
+  "spots": [[-8, 6, 30], [8, -6, -30]]
+}

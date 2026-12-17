@@ -96,6 +96,8 @@ def build(rng, lk):
     for x in (-6.0, 6.0):
         C.cone((x, -2.0, H - 0.2), 1.0, 1.0, 0.15, emit_mat("ceiling_light", "#fff4e0", 4.0), sides=14)
     cutaway(C.build(shadows=False), (0, 0, H), (0, 0, -1))
-    S.point((-11.0, 4.0, H - 4.0), "#ffcf8a", 180.0, 1.0)
-    K.area_light((0, -1.0, H - 0.4), (14.0, 14.0), 600.0, "#fff2e0", shadow=True, square=True)
-    K.area_light((-2.0, Y0 + 1.0, 7.0), (8.0, 4.0), 150.0, "#d8efff", shadow=False, rot=(math.radians(90), 0, 0))
+    lt = lk.get("lights", 1.0)                 # dark looks (dread_in) dim the room lights
+    S.point((-11.0, 4.0, H - 4.0), "#ffcf8a", 180.0 * (1.6 if lt < 1 else 1.0), 1.0)   # the lamp stays: one warm pool
+    K.area_light((0, -1.0, H - 0.4), (14.0, 14.0), 600.0 * lt, "#fff2e0", shadow=True, square=True)
+    K.area_light((-2.0, Y0 + 1.0, 7.0), (8.0, 4.0), 150.0, "#9fb4ff" if lt < 1 else "#d8efff", shadow=False,
+                 rot=(math.radians(90), 0, 0))
