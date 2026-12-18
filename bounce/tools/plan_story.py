@@ -419,7 +419,8 @@ def _fly_layer(a):
                 break
         if h <= 0.01:
             return {}
-        return {"root.z": h + 0.25 * math.sin(t * 2 * math.pi * 1.6) * min(1.0, h / 1.5)}
+        bob = getattr(actor, "fly_bob", 0.25)
+        return {"root.z": h + bob * math.sin(t * 2 * math.pi * 1.6) * min(1.0, h / 1.5)}
 
 
 def fly_to(a, t, h, dur=0.5):
@@ -767,7 +768,8 @@ def build_beat(plan, i):
                   a.value("root.yaw", t) + 90.0, face=d.get("face"))
             S.effect(t, "sfx", name="whoosh", gain=0.4)
             reactions.append((t, a))
-        elif verb == "fly":                          # {"h": 5 (studs), "dur"}: hover with a buzz bob
+        elif verb == "fly":                          # {"h": 5 (studs), "dur", "bob": 0.25}: hover with a buzz bob
+            a.fly_bob = d.get("bob", getattr(a, "fly_bob", 0.25))   # "bob": 0 = standing on something up there
             fly_to(a, t, d.get("h", 5.0), d.get("dur", 0.6))
             S.effect(t, "sfx", name="whoosh", gain=0.5)
         elif verb == "land":
