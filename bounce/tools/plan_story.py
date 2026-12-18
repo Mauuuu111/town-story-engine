@@ -130,6 +130,8 @@ def frames_of(t0, t1):
 def _at(b, v, T0):
     """'wN[+-x]' or seconds-from-beat-start -> segment-local seconds."""
     if isinstance(v, (int, float)):
+        if v < 0:                                   # negative = starts before the beat, so the action is
+            return b["_t0"] - T0 + v                # already done when the shot opens (e.g. already sitting)
         return max(0.0, b["_t0"] - T0 + v)
     m = re.match(r"w(\d+)\s*([+-]\s*[\d.]+)?$", str(v).strip())
     if not m:
