@@ -14,7 +14,7 @@ from sets import Batch, mat, emit_mat, _noise_mat, plane, cutaway, occluder
 HX, HY = 7.0, 5.0          # stair hole centre (4 x 4)
 
 
-def build(rng, lk):
+def build(rng, lk, bell=True):
     X0, X1, Y0, Y1, H = -12.0, 12.0, -12.0, 12.0, 20.0
     plank = _noise_mat("bel_plank", "#3b2a1c", "#6a4b30", scale=6.0, rough=0.8, bump=0.3)
     stone = _noise_mat("bel_stone", "#3d3f46", "#62656e", scale=3.0, rough=0.9, bump=0.5)
@@ -70,13 +70,14 @@ def build(rng, lk):
     for x in (-6.0, 6.0):
         B.box((x, -2.0, H / 2), (0.9, 0.9, H), beam)
     B.box((0, -2.0, 17.0), (13.0, 1.0, 1.0), beam)
-    B.cone((0, -2.0, 10.5), 4.2, 2.0, 5.5, bronze, sides=28)               # bell body (wide at the mouth)
-    B.cone((0, -2.0, 16.0), 2.0, 1.2, 0.8, bronze, sides=20)
-    B.cone((0, -2.0, 10.2), 4.4, 4.4, 0.5, bronze, sides=28)               # lip
-    B.cone((0, -2.0, 7.6), 0.06, 0.06, 2.6, rope_m, sides=8)               # rope stub, cut at z 7.6
-    for k in range(5):                                                     # frayed end
-        a = 2 * math.pi * k / 5
-        B.box((0.12 * math.cos(a), -2.0 + 0.12 * math.sin(a), 7.5), (0.03, 0.03, 0.35), rope_m)
+    if bell:        # belfry_live leaves the bell out: it is the plan prop "big_bell" (swings on its axle)
+        B.cone((0, -2.0, 10.5), 4.2, 2.0, 5.5, bronze, sides=28)           # bell body (wide at the mouth)
+        B.cone((0, -2.0, 16.0), 2.0, 1.2, 0.8, bronze, sides=20)
+        B.cone((0, -2.0, 10.2), 4.4, 4.4, 0.5, bronze, sides=28)           # lip
+        B.cone((0, -2.0, 7.6), 0.06, 0.06, 2.6, rope_m, sides=8)           # rope stub, cut at z 7.6
+        for k in range(5):                                                 # frayed end
+            a = 2 * math.pi * k / 5
+            B.box((0.12 * math.cos(a), -2.0 + 0.12 * math.sin(a), 7.5), (0.03, 0.03, 0.35), rope_m)
     for k in range(10):                                                    # the cut-off rope, coiled on the floor
         a = k * 0.7
         B.box((-3.5 + 0.6 * math.cos(a) + k * 0.1, 3.0 + 0.6 * math.sin(a), 0.1), (0.6, 0.14, 0.14), rope_m,

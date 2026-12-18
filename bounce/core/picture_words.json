@@ -314,7 +314,8 @@
    ],
    "need": [
     "prop:stairs",
-    "set:belfry"
+    "set:belfry",
+    "set:belfry_live"
    ]
   },
   {

@@ -209,7 +209,8 @@ def check(S, fps=12):
         if pr.get("kind") not in ("lib", "box") or not pr.get("said"):   # only props this beat's line names
             continue
         (x, y, z), (sx, sy, sz) = pr["pos"], pr["size"]
-        c = [x, y, z + sz / 2]
+        zc = pr["zc"] if pr.get("zc") is not None else sz / 2      # hanging props (a bell) sit below their root
+        c = [x, y, z + zc]
         if pr.get("path"):                                 # moving prop: judged where it is during each shot
             c = None
         best = 0.0
@@ -218,7 +219,7 @@ def check(S, fps=12):
             for t in (t0 + 0.1, (t0 + t1) / 2):
                 if pr.get("path"):
                     px_, py_, pz_, _ = _prop_at(pr, t)
-                    c = [px_, py_, pz_ + sz / 2]
+                    c = [px_, py_, pz_ + zc]
                 smp = cam.sample(t)
                 p, tgt, fov = smp["pos"], smp["target"], smp["fov"]
                 fwd = _norm(_sub(tgt, p))

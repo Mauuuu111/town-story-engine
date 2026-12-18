@@ -606,12 +606,32 @@ def finish_ribbon(k):
         k.box((0.45, 0.22, 0.45), (x * 1.1, 0.02, 4.3), "#111827" if x % 2 else "#ffffff", rough=0.6, bevel=0.0)
 
 
+def big_bell(k):
+    """The clock tower's bronze bell, root at its axle: body hangs below (mouth at z -6.8), a hammer (clapper)
+    inside down to z -9.6 with the cut rope stub. Swing it with path pitch (axle along x)."""
+    BR = "#8a6a2e"
+    k.cyl(4.2, 5.5, (0, 0, -3.75), BR, r2=2.0, sides=28, rough=0.35)
+    k.cyl(2.0, 0.8, (0, 0, -0.6), BR, r2=1.2, sides=20, rough=0.35)
+    k.cyl(4.4, 0.5, (0, 0, -6.55), BR, sides=28, rough=0.35)
+    k.box((0.6, 1.4, 0.6), (0, 0, 0.0), "#24180f", rough=0.8)
+    k.cyl(0.14, 7.4, (0, 0, -4.4), "#3a3f47", sides=10, rough=0.45)                # hammer rod
+    k.sphere(0.75, (0, 0, -8.4), "#4b4f57", rough=0.4)                              # hammer ball
+    k.cyl(0.07, 1.4, (0, 0, -9.4), "#b89a66", sides=8, rough=0.9)                  # cut rope stub
+
+
+def slipper(k):
+    """A fuzzy pink slipper, lying on its side (Mom's)."""
+    k.box((0.9, 2.0, 0.5), (0, 0, 0.25), "#f9a8d4", rough=0.95, bevel=0.2)
+    k.box((0.95, 0.9, 0.5), (0, 0.5, 0.65), "#f9a8d4", rough=0.95, bevel=0.2)
+    k.box((0.92, 2.05, 0.12), (0, 0, 0.06), "#9d174d", rough=0.9, bevel=0.04)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell slipper").split()}
 
 
 def build(name, parent=None):

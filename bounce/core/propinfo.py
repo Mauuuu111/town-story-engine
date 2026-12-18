@@ -71,6 +71,9 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
+    # silent_town part 2 (2026-12-18)
+    "big_bell":     dict(size=(8.8, 8.8, 10.0), zc=-4.6),   # hangs: root at the axle, centre 4.6 below
+    "slipper":      dict(size=(1.0, 2.1, 1.0)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 

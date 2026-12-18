@@ -849,6 +849,8 @@ def build_beat(plan, i):
             lp = dict(kind="lib", prop=pr["prop"], name=nm, said=said, pos=(px, py, pz),
                       yaw=pr.get("yaw", 0), scale=pr.get("scale", 1.0),
                       size=tuple(v * pr.get("scale", 1.0) for v in propinfo.size(pr["prop"])))
+            if propinfo.PROPS.get(pr["prop"], {}).get("zc") is not None:    # hanging props: centre below the root
+                lp["zc"] = propinfo.PROPS[pr["prop"]]["zc"] * pr.get("scale", 1.0)
             if pr.get("path"):          # moving prop: [[t, x, y, yaw(, z, pitch, scale)], ...], t = seconds or "wN"
                 lp["path"] = [tuple([at(k[0]) if isinstance(k[0], str) else at(k[0])] + [float(v) for v in k[1:]])
                               for k in pr["path"]]

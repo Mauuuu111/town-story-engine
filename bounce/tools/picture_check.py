@@ -81,6 +81,13 @@ def _evidence(b):
         ev.add("statue")
     for bz in b.get("beasts", []):                     # kaiju (tools/powers.py)
         ev.update({"creature:beast", "creature:monster"} | ({"verb:walk"} if bz.get("walk") else set()))
+        mv = [m for m in bz.get("move", []) if isinstance(m, dict)]
+        zs = [m["z"] for m in mv if "z" in m]
+        if len(zs) > 1 and zs[-1] < zs[0] - 3:          # a beast dropping (down a hole, off a roof)
+            ev.add("verb:fall")
+        if any(str(ps[1]).lower() == "run" or (isinstance(ps[1], dict) and ps[1].get("lean", 0) >= 25)
+               for ps in bz.get("poses", []) if len(ps) > 1) and (len(mv) > 1 or bz.get("walk")):
+            ev.add("verb:run")                           # a beast moving in a running lean
     for g in b.get("glows", []):
         ev.add("glow:" + g.get("shape", "orb"))
     if any((pw or {}).get("aura") for pw in (b.get("powers") or {}).values()):

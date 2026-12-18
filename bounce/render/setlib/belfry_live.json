@@ -1,0 +1,25 @@
+{
+  "use": "belfry with a swinging bell (bell is the big_bell prop)",
+  "look": "dread_in",
+  "surface": "wood",
+  "ambience": null,
+  "stage": [
+    -9,
+    -8,
+    9,
+    9
+  ],
+  "lanes": [],
+  "spots": [
+    [
+      -8,
+      6,
+      30
+    ],
+    [
+      8,
+      -6,
+      -30
+    ]
+  ]
+}
