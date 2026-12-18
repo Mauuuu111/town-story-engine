@@ -8,3 +8,6 @@ Rebuild with `python bounce/tools/build_sfx_lib.py <kenney_extract_dir> <bigsoun
 - god_blast.wav, god_rise.wav, deep_boom.wav: made with earshot (github.com/Leonxlnx/earshot, MIT) from public-domain recordings; free to use, commercial too, no credit needed.
 - phone_ring, spoon_drop, glass_break, door_bang, stair_creak, stair_step, tower_bell, creature_click, creature_roar, heartbeat, cough, sneeze, sky_crack, gasp: made with earshot from its catalogue of public-domain recordings (some pitched down); free to use, commercial too.
 - creature_roar_big.wav: earshot catalogue lion/roar + bear/growl (public domain), layered and pitched down
+- bell_big.wav: tower_bell layered with earshot catalogue gong/hit (public domain), pitched down
+- stair_tumble.wav: earshot catalogue person/fall + dumbbell/place (public domain), arranged as a fall down stairs
+- bell_stop.wav: earshot catalogue dumbbell/place (public domain), pitched down: a dull clunk
