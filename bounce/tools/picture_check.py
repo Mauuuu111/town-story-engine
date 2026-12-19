@@ -85,6 +85,8 @@ def _evidence(b):
         zs = [m["z"] for m in mv if "z" in m]
         if len(zs) > 1 and zs[-1] < zs[0] - 3:          # a beast dropping (down a hole, off a roof)
             ev.add("verb:fall")
+        if any(abs(m.get("lean", 0)) >= 60 for m in mv):  # a beast toppling over flat (collapses)
+            ev.add("verb:fall")
         if any(str(ps[1]).lower() == "run" or (isinstance(ps[1], dict) and ps[1].get("lean", 0) >= 25)
                for ps in bz.get("poses", []) if len(ps) > 1) and (len(mv) > 1 or bz.get("walk")):
             ev.add("verb:run")                           # a beast moving in a running lean

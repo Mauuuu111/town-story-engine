@@ -74,6 +74,8 @@ PROPS = {
     # silent_town part 2 (2026-12-18)
     "big_bell":     dict(size=(8.8, 8.8, 10.0), zc=-4.6),   # hangs: root at the axle, centre 4.6 below
     "slipper":      dict(size=(1.0, 2.1, 1.0)),
+    "big_bell_bare": dict(size=(8.8, 8.8, 7.0), zc=-3.6),
+    "bell_hammer":  dict(size=(1.0, 1.0, 2.4), zc=-1.2),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 

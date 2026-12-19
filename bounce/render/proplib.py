@@ -619,6 +619,23 @@ def big_bell(k):
     k.cyl(0.07, 1.4, (0, 0, -9.4), "#b89a66", sides=8, rough=0.9)                  # cut rope stub
 
 
+def big_bell_bare(k):
+    """The same bell after its hammer was taken (Part 3): body, crown, lip and axle block only."""
+    BR = "#8a6a2e"
+    k.cyl(4.2, 5.5, (0, 0, -3.75), BR, r2=2.0, sides=28, rough=0.35)
+    k.cyl(2.0, 0.8, (0, 0, -0.6), BR, r2=1.2, sides=20, rough=0.35)
+    k.cyl(4.4, 0.5, (0, 0, -6.55), BR, sides=28, rough=0.35)
+    k.box((0.6, 1.4, 0.6), (0, 0, 0.0), "#24180f", rough=0.8)
+    k.cyl(0.55, 0.35, (0, 0, -5.9), "#1a1208", sides=16, rough=0.9)                 # empty hook inside
+
+
+def bell_hammer(k):
+    """The bell's hammer (clapper) taken off the bell, hanging from a belt loop: root at the loop, hangs down."""
+    k.box((0.5, 0.18, 0.5), (0, 0, 0.0), "#24180f", rough=0.8)                      # leather loop
+    k.cyl(0.11, 1.5, (0, 0, -0.85), "#9a7432", sides=10, rough=0.35)                # rod
+    k.sphere(0.48, (0, 0, -1.9), "#c99a3c", rough=0.3)                               # ball
+
+
 def slipper(k):
     """A fuzzy pink slipper, lying on its side (Mom's)."""
     k.box((0.9, 2.0, 0.5), (0, 0, 0.25), "#f9a8d4", rough=0.95, bevel=0.2)
@@ -631,7 +648,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell slipper").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper").split()}
 
 
 def build(name, parent=None):

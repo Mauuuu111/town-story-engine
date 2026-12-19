@@ -417,7 +417,7 @@ def _fly_layer(a):
                 break
             else:
                 break
-        if h <= 0.01:
+        if abs(h) <= 0.01:                          # (negative h: rising from below the floor, e.g. up a stair hole)
             return {}
         bob = getattr(actor, "fly_bob", 0.25)
         return {"root.z": h + bob * math.sin(t * 2 * math.pi * 1.6) * min(1.0, h / 1.5)}
