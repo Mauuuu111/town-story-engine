@@ -815,6 +815,14 @@ def build_beat(plan, i):
     add_turkeys(S, b, at, actors)
     quakes = [(at(q[0]), at(q[1]), q[2] if len(q) > 2 else 0.03) for q in b.get("quake", [])]
     PW.add_beasts(S, beasts, quakes)
+    for e in b.get("fx", []):                        # raw effects: {"kind": "dust"|"flakes"|"impact"|"flash", "at": "w3",
+        e = dict(e)                                  #   "pos": [x, y, z], ...render/sets.py effect options}
+        t_ = at(e.pop("at", 0.0))
+        S.effect(t_, e.pop("kind"), **({k: tuple(v) if k == "pos" else v for k, v in e.items()}))
+    for lt in b.get("lights", []):                    # {"pos": [x,y,z], "color", "energy", "radius", "keys": [["w3", e]]}
+        S.props.append(dict(kind="light", pos=tuple(lt["pos"]), color=lt.get("color", "#ffb35c"),
+                            energy=lt.get("energy", 300.0), radius=lt.get("radius", 0.5),
+                            keys=[[at(k[0]), k[1]] for k in lt.get("keys", [])]))
     for g in b.get("glows", []):
         PW.add_glow(S, g, at)
     add_followers(S, b, at, actors, cast, i)
@@ -871,8 +879,14 @@ def build_beat(plan, i):
         # simple boxes: {"pos": [x, y, z_bottom], "size": [...], "color"}
         nm = pr.get("name")
         said = bool(nm) and any(re.search(r"\b%s" % re.escape(w), b["text"].lower()) for w in nm.lower().split())
-        S.props.append(dict(kind="box", pos=tuple(pr["pos"]), size=tuple(pr["size"]), color=pr.get("color", "#a3a2a5"),
-                            yaw=pr.get("yaw", 0), name=nm, said=said))
+        bx_ = dict(kind="box", pos=tuple(pr["pos"]), size=tuple(pr["size"]), color=pr.get("color", "#a3a2a5"),
+                   yaw=pr.get("yaw", 0), name=nm, said=said)
+        if pr.get("show") is not None or pr.get("hide") is not None:          # timed box: {"show": "w3", "hide"}
+            sh = at(pr["show"]) if pr.get("show") is not None else 0.0
+            bx_["vis"] = [[0.0, sh <= 0.0]] + ([[sh, True]] if sh > 0 else [])
+            if pr.get("hide") is not None:
+                bx_["vis"].append([at(pr["hide"]), False])
+        S.props.append(bx_)
     # extras
     info = setinfo.get(S.set)
     life = b.get("life", [4, 2] if info.get("lanes") else [0, 0])

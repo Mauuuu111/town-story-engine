@@ -15,7 +15,10 @@ Sets
                      road with double yellow, houses across the street and far rows, low-poly pines, clouds.
 Props: dict(kind="box", pos=(x,y,z_bottom), size=(sx,sy,sz), color="#rrggbb", yaw=deg)
 Effects (keyed per frame at build time, see build_effects):
-    dust     t, pos, n=7, size=0.55, spread=2.0, dur=0.45
+    dust     t, pos, n=7, size=0.55, spread=2.0, dur=0.45, color (default light puff), up=0 (0..1: burst upward
+             in 3D instead of a ring on the floor)
+    flakes   t, pos, n=24, colors=[...], size=0.35, spread=4.0, dur=0.9, up=0.6: flat chips (paint, splinters)
+             bursting outward, tumbling and falling with gravity
     sparkle  t, pos, size=0.8, hold=3 (frames), n=1, area=0 (studs), every=4.5 (frames between stars)
     impact   t, pos, radius=1.6, n=7, style="burst" (radial strokes facing camera) | "ground" (arcs on floor), frames=2
     flash    handled in tools/post.py (t, color="#ffffff", half=3 frames, peak=1.0)
@@ -1326,6 +1329,12 @@ def prop(p, fps=24):
         return r
     if p.get("kind") == "glow":
         return _glow(p, fps)
+    if p.get("kind") == "light":               # point light: pos, color, energy, radius, keys [[t, energy], ...]
+        ob = point(tuple(p["pos"]), p.get("color", "#ffb35c"), p.get("energy", 300.0), p.get("radius", 0.5))
+        for t, e in p.get("keys") or []:
+            ob.data.energy = e
+            ob.data.keyframe_insert("energy", frame=int(round(t * fps)) + 1)
+        return ob
     if p.get("kind") in ("model", "bus", "turkey", "lib"):
         x, y, z = p.get("pos", (0, 0, 0))
         if p.get("kind") == "lib":                    # prop library (render/proplib.py, core/propinfo.py)
@@ -1396,8 +1405,15 @@ def prop(p, fps=24):
     if p.get("kind", "box") == "box":
         sx, sy, sz = p["size"]
         x, y, z = p["pos"]
-        return box(p.get("name") or "prop", (x, y, z + sz / 2), (sx, sy, sz), mat("prop", p.get("color", "#a3a2a5")),
-                   p.get("yaw", 0), bevel=p.get("bevel", 0.05))
+        ob = box(p.get("name") or "prop", (x, y, z + sz / 2), (sx, sy, sz), mat("prop", p.get("color", "#a3a2a5")),
+                 p.get("yaw", 0), bevel=p.get("bevel", 0.05))
+        if p.get("vis"):                       # timed boxes ({"show": "w3", "hide": ...} in the plan)
+            ob.hide_render = not p["vis"][0][1]
+            ob.keyframe_insert("hide_render", frame=0)
+            for t, v in p["vis"]:
+                ob.hide_render = not v
+                ob.keyframe_insert("hide_render", frame=int(round(t * fps)) + 1)
+        return ob
 
 
 def _glow(p, fps):
@@ -1656,18 +1672,56 @@ def build_effects(data):
     for e in data.get("effects", []):
         kind = e["kind"]
         f0 = int(round(e["t"] * fps)) + 1
+        if kind == "flakes":
+            n, size = e.get("n", 24), e.get("size", 0.35)
+            spread, up = e.get("spread", 4.0), e.get("up", 0.6)
+            dur = max(4, int(round(e.get("dur", 0.9) * fps)))
+            cols = e.get("colors", ["#e8c4a0"])
+            for i in range(n):
+                bpy.ops.mesh.primitive_cube_add(size=1)
+                ob = bpy.context.object
+                c = cols[i % len(cols)]
+                key = "flake_" + c
+                m_ = bpy.data.materials.get(key) or mat(key, c, rough=0.8)
+                ob.data.materials.append(m_)
+                a = rng.uniform(0, 2 * math.pi)
+                el = rng.uniform(-0.3, 1.0) * up
+                dirv = Vector((math.cos(a), math.sin(a), el)).normalized()
+                p0 = Vector(e["pos"]) + Vector((rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), rng.uniform(-1.2, 1.2)))
+                v0 = dirv * spread * rng.uniform(0.6, 1.3) / max(0.2, dur / fps)
+                sz = size * rng.uniform(0.6, 1.4)
+                ob.scale = (sz, sz * rng.uniform(0.6, 1.0), sz * 0.18)
+                spin = Vector((rng.uniform(-9, 9), rng.uniform(-9, 9), rng.uniform(-9, 9)))
+                _key_life(ob, f0, f0 + dur)
+                for f in range(f0, f0 + dur + 1):
+                    tt = (f - f0) / fps
+                    p = p0 + v0 * tt + Vector((0, 0, -0.5 * 30.0 * tt * tt))
+                    p.z = max(p.z, 0.05)
+                    ob.location = p
+                    ob.rotation_euler = tuple(spin * tt)
+                    ob.keyframe_insert("location", frame=f)
+                    ob.keyframe_insert("rotation_euler", frame=f)
+            continue
         if kind == "dust":
             n, size = e.get("n", 7), e.get("size", 0.55)
+            up = e.get("up", 0.0)
+            dmat = puff
+            if e.get("color"):
+                key = "puff_" + e["color"]
+                dmat = bpy.data.materials.get(key)
+                if dmat is None:
+                    dmat = mat(key, e["color"], rough=1.0, emit=0.05, spec=0.1)
             spread = e.get("spread", 2.0)
             dur = max(4, int(round(e.get("dur", 0.45) * fps)))
             for i in range(n):
                 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1)
                 ob = bpy.context.object
                 bpy.ops.object.shade_smooth()
-                ob.data.materials.append(puff)
+                ob.data.materials.append(dmat)
                 ob.visible_shadow = False
                 a = 2 * math.pi * i / n + rng.uniform(-0.35, 0.35)
-                dirv = Vector((math.cos(a), math.sin(a), 0))
+                dirv = Vector((math.cos(a), math.sin(a), rng.uniform(0.2, 1.0) * up * 1.5)).normalized() if up \
+                    else Vector((math.cos(a), math.sin(a), 0))
                 p0 = Vector(e["pos"]) + dirv * 0.45 + Vector((0, 0, 0.25))
                 p1 = p0 + dirv * spread * rng.uniform(0.75, 1.15) + Vector((0, 0, rng.uniform(0.35, 0.8)))
                 sz = size * rng.uniform(0.75, 1.2)

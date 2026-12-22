@@ -13,3 +13,5 @@ Rebuild with `python bounce/tools/build_sfx_lib.py <kenney_extract_dir> <bigsoun
 - bell_stop.wav: earshot catalogue dumbbell/place (public domain), pitched down: a dull clunk
 - hand_clap.wav: earshot catalogue clap/hands ("Solo Clap" by OwlStorm, freesound.org/s/151219, CC0) with a short room reverb
 - girl_hum.wav: a girl's soft hum made with an ElevenLabs voice (the user's own account), trimmed and pitched up
+- paint_crack.wav: earshot catalogue break/rock + break/crate (public domain), layered: a brittle crack and crumble
+- wood_break.wav: earshot catalogue break/crate + break/rock (public domain), pitched down: floor planks smashing

@@ -565,7 +565,8 @@ class Camera:
         pos = (v["tx"] - v["dist"] * math.sin(az) * math.cos(el),
                v["ty"] + v["dist"] * math.cos(az) * math.cos(el),
                v["tz"] + v["dist"] * math.sin(el))
-        if pos[2] < CAM_FLOOR:   # never below the floor (kicks/drops on ground-level shots)
+        if pos[2] < CAM_FLOOR and v["tz"] > -1.0:   # never below the floor (kicks/drops on ground-level shots);
+            # a shot aimed below the floor (a pit, a cellar) is allowed down there
             pos = (pos[0], pos[1], CAM_FLOOR)
         return dict(pos=pos, target=(v["tx"], v["ty"], v["tz"]), roll=v["roll"], fov=v["fov"], sx=v["sx"],
                     sy=v["sy"])
