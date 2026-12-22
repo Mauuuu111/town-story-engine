@@ -1,7 +1,7 @@
 """Blender side of the bounce engine: renders a baked scene (JSON from core/anim.py Scene.bake) to PNG frames.
 
     blender -b --python bounce/render/blender_render.py -- <bake.json> <outdir> [--res 540x960] [--samples 16]
-            [--frames a-b] [--blur 0.5] [--dof 0] [--quality auto|preview|final] [--look day|night|interior]
+            [--frames a-b | a,b,c] [--blur 0.5] [--dof 0] [--quality auto|preview|final] [--look day|night|interior]
 
 Uses the project's R6 avatars (assets/avatars/<name>, real Roblox meshes) through blender/rbx_import.py.
 EEVEE, Standard view transform, Roblox "Future"-like look (render/sets.py LOOKS): sun with a 2 deg penumbra,
@@ -62,7 +62,10 @@ scene.render.resolution_x, scene.render.resolution_y = RES
 scene.render.resolution_percentage = 100
 scene.render.fps = data["fps"]
 scene.frame_start, scene.frame_end = 1, len(frames)
-if FR:
+PICK = [int(x) for x in FR.split(",")] if FR and "," in FR else None      # "8,29,54": just these frames
+if PICK:
+    scene.frame_start, scene.frame_end = min(PICK), max(PICK)
+elif FR:
     a, b = FR.split("-")
     scene.frame_start, scene.frame_end = int(a), int(b)
 ee = scene.eevee
@@ -571,8 +574,9 @@ def _make_hole(aname):
     HOLES[aname] = (root, objs)
 
 
+_has_pit = any(str(p.get("name", "")).startswith("pit") for p in data.get("props", []))   # a real pit is already in the floor
 for aname in rigs:
-    if any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.08 for fr in frames):
+    if not _has_pit and any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.08 for fr in frames):
         _make_hole(aname)
 
 GROUND = {}      # (round x, round y) -> top of the floor there (sidewalks and paths sit above z = 0)
@@ -839,5 +843,8 @@ os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
 print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF)
-bpy.ops.render.render(animation=True)
+for f_ in (PICK or [None]):
+    if f_:
+        scene.frame_start = scene.frame_end = f_
+    bpy.ops.render.render(animation=True)
 print("RENDERED", scene.frame_start, scene.frame_end, "->", outdir)

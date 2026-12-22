@@ -1696,7 +1696,7 @@ def build_effects(data):
                 for f in range(f0, f0 + dur + 1):
                     tt = (f - f0) / fps
                     p = p0 + v0 * tt + Vector((0, 0, -0.5 * 30.0 * tt * tt))
-                    p.z = max(p.z, 0.05)
+                    p.z = max(p.z, e.get("floor", 0.05))      # "floor": z of the ground the bits land on
                     ob.location = p
                     ob.rotation_euler = tuple(spin * tt)
                     ob.keyframe_insert("location", frame=f)

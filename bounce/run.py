@@ -57,7 +57,7 @@ def main():
     ap.add_argument("--blur", type=float, default=0.0)  # reference: no motion blur
     ap.add_argument("--dof", type=float, default=0)
     ap.add_argument("--out", default=None)
-    ap.add_argument("--frames", default=None, help="a-b (1-based) render only these")
+    ap.add_argument("--frames", default=None, help="a-b or a,b,c (1-based) render only these")
     ap.add_argument("--curves", action="store_true", help="plot channel curves only, no render")
     ap.add_argument("--sheet-only", action="store_true")
     ap.add_argument("--quality", default=None, help="preview | final (renderer default: auto by resolution)")
