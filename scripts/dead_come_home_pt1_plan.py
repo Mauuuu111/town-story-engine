@@ -46,8 +46,8 @@ add("In this town, the dead always come home.", place={"jaxz": [0.4, 1.5, 180], 
 add("It started on a Monday.", set=CS, look="day", place={"prin": [1.9, -4.5, 0], "ben": [-0.7, 3.0, 0]}, life=[0, 2],
     do=z("prin", "zombie", 60) + [go("prin", "shamble", 1.5, 0.6), {"who": "ben", "do": "face", "face": "happy", "at": 0.0}, look("ben", "w3", 30, 0), face("ben", "worried", "w3")],
     shots=[cam(0.0, [0.0, 13.5, 4.2], [0.4, 0, 4.0], 46, "push", 0.2)])
-add("One bite,", set=CS, look="day", place={"prin": [5.0, 1.6, 90], "ben": [-1.0, 2.0, -40]}, contacts=[["prin", "ben", 0.0, "end"]],
-    do=z("prin", "zombie_bite", 82) + [go("prin", "run", 1.0, 1.8, 0.0, stop=True), {"who": "ben", "do": "shock", "at": 0.12}, face("ben", "scream", 0.15)],
+add("One bite,", set=CS, look="day", place={"prin": [3.7, 1.7, 90], "ben": [-1.0, 2.0, -40]}, contacts=[["prin", "ben", 0.0, "end"]],
+    do=z("prin", "zombie_bite", 82) + [go("prin", "run", 1.0, 1.8, 0.0, stop=True), face("ben", "worried", 0.0), {"who": "ben", "do": "shock", "at": 0.12}, face("ben", "scream", 0.15)],
     shots=[cam(0.0, [1.0, 10.0, 3.6], [0.2, 1.8, 4.2], 52, "push", 0.3)])
 add("ten seconds,", set=CS, look="day", place={"ben": [0, 2.0, 0]},
     do=[face("ben", "terror"), pose("ben", {"rarm.swing": 60, "rarm.twist": 45, "larm.swing": 30, "torso.pitch": 10, "head.nod": 14}, 0.0, "terror", keep=True)],
