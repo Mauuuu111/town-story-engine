@@ -1,0 +1,19 @@
+{
+  "name": "lunchlady_z",
+  "role": "zombie lunchlady",
+  "height": 1.15,
+  "body_colors": {
+    "head": "#8FAE74",
+    "torso": "#8FAE74",
+    "left_arm": "#8FAE74",
+    "right_arm": "#8FAE74",
+    "left_leg": "#8FAE74",
+    "right_leg": "#8FAE74"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    96968594526885
+  ],
+  "shirt": 102680784263533,
+  "pants": 5916135431
+}

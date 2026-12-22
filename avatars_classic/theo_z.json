@@ -1,0 +1,20 @@
+{
+  "name": "theo_z",
+  "role": "zombie theo",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#8FAE74",
+    "torso": "#8FAE74",
+    "left_arm": "#8FAE74",
+    "right_arm": "#8FAE74",
+    "left_leg": "#8FAE74",
+    "right_leg": "#8FAE74"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    106533599599015,
+    106851539565182
+  ],
+  "shirt": 5526663942,
+  "pants": 9343030936
+}

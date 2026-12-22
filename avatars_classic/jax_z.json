@@ -1,0 +1,19 @@
+{
+  "name": "jax_z",
+  "role": "zombie jax",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#86A68A",
+    "torso": "#86A68A",
+    "left_arm": "#86A68A",
+    "right_arm": "#86A68A",
+    "left_leg": "#86A68A",
+    "right_leg": "#86A68A"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    14603381296
+  ],
+  "shirt": 18454240818,
+  "pants": 6432414011
+}

@@ -1,0 +1,19 @@
+{
+  "name": "dex_z",
+  "role": "zombie dex",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#7F9F78",
+    "torso": "#7F9F78",
+    "left_arm": "#7F9F78",
+    "right_arm": "#7F9F78",
+    "left_leg": "#7F9F78",
+    "right_leg": "#7F9F78"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    71242032892085
+  ],
+  "shirt": 5861582728,
+  "pants": 3890514537
+}

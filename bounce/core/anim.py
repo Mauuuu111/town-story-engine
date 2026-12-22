@@ -684,6 +684,7 @@ class Scene:
                     actors={a.name: a.avatar for a in self.actors},
                     captions=self.captions, effects=self.effects, props=self.props, events=self.events(),
                     held={a.name: a.held for a in self.actors if getattr(a, "held", None)},
+                    no_holes=bool(getattr(self, "no_holes", False)),
                     fx_actors={a.name: a.fx for a in self.actors if getattr(a, "fx", None)})
 
     def collisions(self, fps=12, shrink=0.35, min_overlap=0.25, skip_extras=True):

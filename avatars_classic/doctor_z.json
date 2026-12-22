@@ -1,0 +1,19 @@
+{
+  "name": "doctor_z",
+  "role": "zombie doctor",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#86A68A",
+    "torso": "#86A68A",
+    "left_arm": "#86A68A",
+    "right_arm": "#86A68A",
+    "left_leg": "#86A68A",
+    "right_leg": "#86A68A"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    11111488248
+  ],
+  "shirt": 157847584,
+  "pants": 10270598376
+}

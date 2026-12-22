@@ -1,0 +1,9 @@
+{
+  "use": "front hall, entry, front door inside, inside the house, looking out the window",
+  "look": "undead_in",
+  "surface": "wood",
+  "ambience": null,
+  "stage": [-8, -7, 8, 9],
+  "lanes": [],
+  "spots": []
+}

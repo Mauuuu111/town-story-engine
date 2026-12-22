@@ -1,0 +1,19 @@
+{
+  "name": "mom_z",
+  "role": "zombie mom",
+  "height": 1.16,
+  "body_colors": {
+    "head": "#7F9F78",
+    "torso": "#7F9F78",
+    "left_arm": "#7F9F78",
+    "right_arm": "#7F9F78",
+    "left_leg": "#7F9F78",
+    "right_leg": "#7F9F78"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    14770789212
+  ],
+  "shirt": 7602647632,
+  "pants": 6432414011
+}

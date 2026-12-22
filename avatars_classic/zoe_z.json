@@ -1,0 +1,19 @@
+{
+  "name": "zoe_z",
+  "role": "zombie zoe",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#9BB07E",
+    "torso": "#9BB07E",
+    "left_arm": "#9BB07E",
+    "right_arm": "#9BB07E",
+    "left_leg": "#9BB07E",
+    "right_leg": "#9BB07E"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    82563746282309
+  ],
+  "shirt": 5758521776,
+  "pants": 7183105222
+}

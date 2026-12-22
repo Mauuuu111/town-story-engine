@@ -75,7 +75,10 @@ def build(rng, lk):
             big = i % 3 == 0
             H.box((FR * 0.85 * math.cos(a), fy + sgn * 0.14, FZ + FR * 0.85 * math.sin(a)),
                   (0.35 if not big else 0.6, 0.06, 0.9 if big else 0.6), mat("clock_ink", "#1c1c22", 0.5))
-        H.box((0, fy + sgn * 0.2, FZ + FR * 0.3), (0.55, 0.06, FR * 0.6), mat("clock_ink", "#1c1c22", 0.5))  # hour
+        if lk.get("hour") == 9:                                    # hour hand to the left as you look at the face
+            H.box((sgn * FR * 0.3, fy + sgn * 0.2, FZ), (FR * 0.6, 0.06, 0.55), mat("clock_ink", "#1c1c22", 0.5))
+        else:
+            H.box((0, fy + sgn * 0.2, FZ + FR * 0.3), (0.55, 0.06, FR * 0.6), mat("clock_ink", "#1c1c22", 0.5))  # hour
         H.box((0, fy + sgn * 0.26, FZ + FR * 0.4), (0.32, 0.06, FR * 0.85), mat("clock_ink", "#1c1c22", 0.5))  # minute
         H.box((0, fy + sgn * 0.3, FZ), (0.8, 0.06, 0.8), gold)
         H.build()

@@ -98,6 +98,15 @@ LOOKS["dread_in"] = dict(      # silent_town indoors: lights off, one warm lamp,
     dof=((16.0, 1.5), (10.0, 5.0), (5.5, 8.0)),
     sun=dict(energy=0.0, elev=40.0, az=40.0, color="#9fb4ff", angle=4.0, shadow=False),
     ambient=dict(color="#4a5a8a", strength=0.7), lights=0.35, night=True)
+LOOKS["undead"] = dict(LOOKS["dread"], exposure=0.85, sat=0.98, hour=9,      # the dead come home: sickly teal night,
+                       haze=dict(color="#16302c", start=30.0, scale=110.0, max=0.8),   # faces and green skin readable
+                       sun=dict(energy=1.9, elev=38.0, az=-35.0, color="#b8d6e8", angle=2.0),
+                       ambient=dict(color="#456070", strength=0.95))
+LOOKS["undead_in"] = dict(LOOKS["dread_in"], exposure=0.5, sat=1.0, hour=9,
+                          ambient=dict(color="#4f6088", strength=0.85), lights=0.5)
+LOOKS["undead_eve"] = dict(LOOKS["undead"], exposure=0.75, haze=dict(color="#6b4a3c", start=35.0, scale=120.0, max=0.75),
+                           sun=dict(energy=3.4, elev=16.0, az=-40.0, color="#ffa566", angle=2.0),
+                           ambient=dict(color="#6c6a86", strength=1.0))
 LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long shadows (the maze gates closing)
     exposure=0.05, sat=1.15, contrast=0.06, lift=(0.01, 0.0, 0.0),
     bloom=0.45, bloom_threshold=0.85, bloom_size=0.6,

@@ -1,0 +1,20 @@
+{
+  "name": "fogg_z",
+  "role": "zombie fogg",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#86A68A",
+    "torso": "#86A68A",
+    "left_arm": "#86A68A",
+    "right_arm": "#86A68A",
+    "left_leg": "#86A68A",
+    "right_leg": "#86A68A"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    120285082486114,
+    129917196677493
+  ],
+  "shirt": 109463444481140,
+  "pants": 105787465238285
+}

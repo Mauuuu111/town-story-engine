@@ -1,0 +1,20 @@
+{
+  "name": "teacher_z",
+  "role": "zombie teacher",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#8FAE74",
+    "torso": "#8FAE74",
+    "left_arm": "#8FAE74",
+    "right_arm": "#8FAE74",
+    "left_leg": "#8FAE74",
+    "right_leg": "#8FAE74"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    14921100234,
+    82104552249669
+  ],
+  "shirt": 126462784559736,
+  "pants": 6432414011
+}

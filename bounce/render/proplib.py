@@ -643,12 +643,59 @@ def slipper(k):
     k.box((0.92, 2.05, 0.12), (0, 0, 0.06), "#9d174d", rough=0.9, bevel=0.04)
 
 
+def fence_panel(k):
+    """8 studs of tall board fence with two rails and a few nailed-on extra planks (root on the ground: pitch it to fall)."""
+    for i in range(8):
+        k.box((0.94, 0.22, 7.2 + (0.35 if i % 3 == 1 else 0)), (-3.5 + i, 0, 3.6), ("#8a6844", "#7a5a3a", "#94724c")[i % 3], rough=0.9, bevel=0.03)
+    for z in (1.4, 5.6):
+        k.box((8.0, 0.3, 0.5), (0, -0.24, z), "#5e432b", rough=0.9, bevel=0.03)
+        k.box((8.0, 0.3, 0.5), (0, 0.24, z), "#5e432b", rough=0.9, bevel=0.03)
+    k.box((7.0, 0.25, 0.7), (0.2, 0.42, 3.6), "#a98658", rot=(0, 14, 0), rough=0.9, bevel=0.03)
+
+
+def fence_gate(k):
+    """A metal bar gate in a frame, 7 wide (you can see through it)."""
+    for x in (-3.4, 3.4):
+        k.box((0.4, 0.4, 7.4), (x, 0, 3.7), "#4a4f57", rough=0.4, bevel=0.04)
+    for z in (0.5, 3.7, 7.2):
+        k.box((6.8, 0.3, 0.32), (0, 0, z), "#4a4f57", rough=0.4, bevel=0.04)
+    for i in range(7):
+        k.box((0.2, 0.2, 7.0), (-2.7 + i * 0.9, 0, 3.7), "#6b727c", rough=0.4, bevel=0.03)
+    k.box((1.0, 0.5, 0.6), (3.0, 0.2, 3.7), "#c9a227", rough=0.35, bevel=0.05)
+
+
+def front_door(k):
+    """The family's front door (3.7 x 7), hinge at x = 0, extends to +x; an open window up top (cover it with
+    "door_curtain" at the same pos), brass knob, two bolts."""
+    C, C2 = "#7a3a2a", "#8c4634"
+    k.box((3.7, 0.35, 3.8), (1.85, 0, 1.9), C, rough=0.6, bevel=0.05)
+    k.box((3.7, 0.35, 0.6), (1.85, 0, 6.7), C, rough=0.6, bevel=0.05)
+    for x in (0.35, 3.35):
+        k.box((0.7, 0.35, 2.7), (x, 0, 5.1), C, rough=0.6, bevel=0.03)
+    for s in (1, -1):
+        k.box((2.6, 0.08, 2.4), (1.85, s * 0.19, 1.9), C2, rough=0.6, bevel=0.03)
+        for x in (0.68, 3.02):
+            k.box((0.16, 0.12, 2.8), (x, s * 0.2, 5.1), "#efe6d6", rough=0.5, bevel=0.02)
+        for z in (3.78, 6.42):
+            k.box((2.5, 0.12, 0.16), (1.85, s * 0.2, z), "#efe6d6", rough=0.5, bevel=0.02)
+        k.sphere(0.2, (3.35, s * 0.34, 3.1), "#facc15", rough=0.3)
+        k.box((0.5, 0.14, 0.3), (3.42, s * 0.22, 4.4), "#c9ccd2", rough=0.3, bevel=0.03)
+        k.box((0.5, 0.14, 0.3), (3.42, s * 0.22, 5.8), "#c9ccd2", rough=0.3, bevel=0.03)
+
+
+def door_curtain(k):
+    """The little pleated curtain behind the front door's window (slide it in x to open)."""
+    for i in range(8):
+        k.box((0.32, 0.1, 2.75), (0.72 + i * 0.32, 0.24 + 0.05 * (i % 2), 5.1), "#d8cba8", rough=0.95, bevel=0.03)
+    k.box((2.8, 0.1, 0.1), (1.85, 0.34, 6.5), "#c9a227", rough=0.35, bevel=0.02)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper fence_panel fence_gate front_door door_curtain").split()}
 
 
 def build(name, parent=None):

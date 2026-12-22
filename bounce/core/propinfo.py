@@ -72,6 +72,10 @@ PROPS = {
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
     # silent_town part 2 (2026-12-18)
+    "fence_panel":  dict(size=(8.0, 0.6, 7.4)),
+    "fence_gate":   dict(size=(7.2, 0.5, 7.4)),
+    "door_curtain": dict(size=(2.8, 0.4, 6.5)),
+    "front_door":   dict(size=(3.7, 0.5, 7.0)),
     "big_bell":     dict(size=(8.8, 8.8, 10.0), zc=-4.6),   # hangs: root at the axle, centre 4.6 below
     "slipper":      dict(size=(1.0, 2.1, 1.0)),
     "big_bell_bare": dict(size=(8.8, 8.8, 7.0), zc=-3.6),

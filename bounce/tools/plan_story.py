@@ -354,6 +354,86 @@ def add_followers(S, b, at, actors, cast, seed):
                        scene=S, stop_at_end=False)
 
 
+# ------------------------------------------------------------------ zombies (the dead come home, 2026-12-22)
+
+HORDE = ["teacher_z", "ben_z", "zoe_z", "theo_z", "principal_z", "lunchlady_z", "mom_z", "grandma_z", "dex_z",
+         "doctor_z", "pizza_guy_z", "jax_z"]
+
+
+def undead(a, seed=0, arms=74.0, t0=None):
+    """Zombie stance on top of any action: arms out in front at uneven heights, slow sway, head hanging to one side."""
+    import random
+    r = random.Random(seed * 7 + 3)
+    la, ra = arms + r.uniform(-16, 12), arms + r.uniform(-16, 12)
+    tilt, ph, w = r.choice((-1, 1)) * r.uniform(8, 20), r.uniform(0, 6.28), r.uniform(1.6, 2.4)
+
+    @a.layer
+    def fn(actor, t):
+        k = 1.0 if t0 is None else max(0.0, min(1.0, (t - t0) / 0.25))
+        s, s2 = math.sin(w * t + ph), math.sin(w * 0.63 * t + ph * 2)
+        return {"larm.swing": k * (la + 5 * s), "rarm.swing": k * (ra - 5 * s2), "torso.roll": k * 2.5 * s2,
+                "head.tilt": k * (tilt + 4 * s), "torso.pitch": k * 4}
+
+
+def add_horde(S, b, at, seed):
+    """beat["horde"]: [{"area": [x0, y0, x1, y1], "n": 14, "walk": [dx, dy] (studs per second) | "to": [x, y] (all face
+    and head for that point, stopping "ring" studs away), "yaw": 0 (standing), "wander": true (every one its own way),
+    "avatars": [...], "face": "zombie", "gap": 2.8, "gait": "shamble"|"run", "keep": [[x, y, r]] (stay clear), "at": "w2",
+    "freeze": true (no walking)}] -> zombie extras on a jittered grid."""
+    import random
+    for k, h in enumerate(b.get("horde", [])):
+        r = random.Random(h.get("seed", seed * 13 + k))
+        x0, y0, x1, y1 = h["area"]
+        gap = h.get("gap", 2.9)
+        gy = h.get("gapy", gap * 1.4)                    # arms reach forward: more room front to back
+        nx, ny = max(1, int((x1 - x0) / gap) + 1), max(1, int((y1 - y0) / gy) + 1)
+        spots, paths = [], []
+        for i in range(nx):
+            for j in range(ny):
+                sx = x0 + i * gap + (gap / 2 if j % 2 else 0) + r.uniform(-.25, .25)
+                sy = y0 + j * gy + r.uniform(-.25, .25)
+                if not any(math.hypot(sx - q[0], sy - q[1]) < q[2] for q in h.get("keep", [])):
+                    spots.append((sx, sy))
+        r.shuffle(spots)
+        pool = h.get("avatars") or HORDE
+        t0 = at(h.get("at", 0.0))
+        for i, (sx, sy) in enumerate(spots[:h.get("n", 14)]):
+            if "to" in h:
+                dx, dy = h["to"][0] - sx, h["to"][1] - sy
+            elif "walk" in h:
+                dx, dy = h["walk"]
+            elif h.get("wander"):
+                best = None                              # the heading that keeps the most room to everyone placed so far
+                others = [(q[0], q[1], 0.0, 0.0) for q in spots[i + 1:h.get("n", 14)]]
+                for _ in range(24):
+                    an = r.uniform(0, 6.283)
+                    v = (math.cos(an) * 3.0, math.sin(an) * 3.0)
+                    room = min([math.hypot(sx + v[0] * u - q[0] - q[2] * u, sy + v[1] * u - q[1] - q[3] * u)
+                                for q in paths + others for u in (0, .5, 1, 1.5, 2)] or [9])
+                    if best is None or room > best[0]:
+                        best = (room, v)
+                dx, dy = best[1]
+                paths.append((sx, sy, dx, dy))
+            else:
+                an = math.radians(h.get("yaw", 0.0) + r.uniform(-12, 12))
+                dx, dy = -math.sin(an), math.cos(an)
+            d = math.hypot(dx, dy) or 1.0
+            yaw = math.degrees(math.atan2(-dx, dy))
+            a = S.actor(crowd._name(S), avatar=pool[(i + k) % len(pool)], x=sx, y=sy, yaw=yaw)
+            a.extra = True
+            a.zombie = True
+            a.face(-0.1, h.get("face") or r.choice(("zombie", "zombie_bite", "zombie_bite")))
+            undead(a, seed * 50 + k * 20 + i)
+            moving = not h.get("freeze") and ("to" in h or "walk" in h or h.get("wander"))
+            if moving:
+                L = max(0.0, d - h.get("ring", 5.0)) if "to" in h else 40.0
+                if L > 0.5:
+                    W.walk(a, t0 + r.uniform(0, 0.12), sx + dx / d * L, sy + dy / d * L, scene=None,
+                           gait=h.get("gait", "shamble"), stop_at_end="to" in h)
+            else:
+                SI.hold(a, 0.0, S.duration, kind="alive")
+
+
 # ------------------------------------------------------------------ sinking (heavy = sinks into the floor)
 
 def _sink_layer(a):
@@ -515,7 +595,9 @@ def build_beat(plan, i):
         busy.add(d["who"])
         if PW.handle(verb, d, a, t, S, actors, beasts, at, reactions):
             continue
-        if verb in ("walk", "run", "scurry", "carry"):
+        if verb == "undead":                             # zombie stance (add before / besides the other verbs)
+            undead(a, sum(map(ord, d["who"])), arms=d.get("arms", 74.0), t0=t if t > 0.01 else None)
+        elif verb in ("walk", "run", "scurry", "carry", "shamble"):
             gait = "walk" if verb == "walk" else verb
             W.walk(a, t, d["to"][0], d["to"][1], scene=S, gait=gait, stop_at_end=d.get("stop", verb != "run"))
             walkers.append((t, a))
@@ -650,7 +732,7 @@ def build_beat(plan, i):
             else:
                 st_ = propinfo.seat(b.get("set", "baseplate"), on, S.props)
             st_["box"] = False
-            done = SI.sit(a, t, seat=st_, scene=S, face=d.get("face"))
+            done = SI.sit(a, t, seat=st_, scene=None if d.get("quiet") else S, face=d.get("face"))
             if on.startswith("swing"):
                 done = U.hold_ropes(a, done)
             SI.sit_idle(a, done, at(d["until"]) if "until" in d else dur)
@@ -826,6 +908,8 @@ def build_beat(plan, i):
     for g in b.get("glows", []):
         PW.add_glow(S, g, at)
     add_followers(S, b, at, actors, cast, i)
+    add_horde(S, b, at, i)
+    S.no_holes = bool(plan.p.get("no_holes"))          # plan "no_holes": true = never draw the broken-floor pit
     for (na, nb, c0, c1) in b.get("contacts", []):  # intended touching: [["kai", "red", "w8", "w12"]] (holding hands)
         _contact(S, actors[na], actors[nb], at(c0), at(c1) if c1 != "end" else dur)
     for fr in b.get("frames", []):                   # invisible framing box for "prop:<name>" shots (aerials):

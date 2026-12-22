@@ -574,7 +574,7 @@ def _make_hole(aname):
     HOLES[aname] = (root, objs)
 
 
-_has_pit = any(str(p.get("name", "")).startswith("pit") for p in data.get("props", []))   # a real pit is already in the floor
+_has_pit = data.get("no_holes") or any(str(p.get("name", "")).startswith("pit") for p in data.get("props", []))   # a real pit is already in the floor
 for aname in rigs:
     if not _has_pit and any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.08 for fr in frames):
         _make_hole(aname)

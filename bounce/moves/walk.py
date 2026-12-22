@@ -85,6 +85,9 @@ P = dict(
         stagger=dict(step=5 * F, amp=30.0, lean=11.0, bob=0.12, bob_delay=0.0, pitch_bob=2.0,
                      arm=0.0, face_swing=128.0, face_raise=-25.0, head_nod=25.0, head_bob=5.0,
                      roll=-6.0, limp=0.45, swing_raise=3.0, accel=4 * F, decel=6 * F, stop_extra=5.0),
+        shamble=dict(step=8.75 * F, amp=20.0, lean=8.0, bob=0.05, bob_delay=0.0, pitch_bob=3.0,    # zombies (arms come
+                     arm=0.0, arm_fwd=0.0, arm_raise=0.0, head_nod=2.0, head_bob=5.0,             # from the undead layer)
+                     roll=-7.0, limp=0.5, swing_raise=0.0, accel=3 * F, decel=5 * F, stop_extra=6.0),
         scurry=dict(step=2.5 * F, amp=18.0, lean=10.0, bob=0.04, bob_delay=0.0, pitch_bob=1.0,
                     arm=22.0, arm_fwd=22.0, arm_raise=10.0, arm_lag=0.5 * F, head_nod=-4.0, head_bob=2.0,
                     roll=-2.0, swing_raise=0.0, accel=2 * F, decel=4 * F, stop_extra=10.0),

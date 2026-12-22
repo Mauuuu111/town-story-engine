@@ -197,6 +197,7 @@
     "door"
    ],
    "need": [
+    "prop:front_door",
     "prop:door",
     "verb:open_door",
     "set:school_hall",
@@ -426,6 +427,8 @@
     "home"
    ],
    "need": [
+    "set:front_hall",
+    "set:kitchen",
     "set:driveway",
     "set:bedroom",
     "set:dining_room"
@@ -609,6 +612,7 @@
     "walking"
    ],
    "need": [
+    "verb:shamble",
     "verb:walk",
     "verb:run"
    ]
@@ -930,6 +934,7 @@
     "gates"
    ],
    "need": [
+    "prop:fence_gate",
     "set:maze_gate",
     "prop:maze_door"
    ]
