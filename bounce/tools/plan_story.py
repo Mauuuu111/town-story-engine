@@ -173,6 +173,27 @@ def slide(a, s, dist, dur=0.45):
         return {"root.x": -math.sin(yaw) * d, "root.y": math.cos(yaw) * d}
 
 
+def sidestep(a, s, x, dur=0.6):
+    """One big step sideways to `x` while still facing the same way: the near leg reaches out, the other one closes."""
+    x0 = a.value("root.x", s)
+    lead, other = ("rleg", "lleg") if x > x0 else ("lleg", "rleg")
+    lean = 5.0 if x > x0 else -5.0
+
+    @a.layer
+    def fn(actor, t):
+        if t <= s:
+            return {}
+        u = min(1.0, (t - s) / dur)
+        d = (x - x0) * (3 * u * u - 2 * u ** 3)
+        if u >= 1.0:
+            return {"root.x": d}
+        up = math.sin(math.pi * u)
+        return {"root.x": d, "root.z": 0.16 * abs(math.sin(2 * math.pi * u)),
+                lead + ".raise": 30 * math.sin(math.pi * min(1.0, u / 0.8)),
+                other + ".raise": 22 * math.sin(math.pi * max(0.0, (u - 0.2) / 0.8)),
+                "arms.raise": 14 * up, "torso.roll": lean * math.sin(2 * math.pi * u)}
+
+
 def backwards(a, s, e, dist):
     yaw = math.radians(a.value("root.yaw", s))
     x0, y0 = a.value("root.x", s), a.value("root.y", s)
@@ -629,6 +650,9 @@ def build_beat(plan, i):
         elif verb == "slide":
             slide(a, t, d.get("dist", 6.0), d.get("dur", 0.55))
             S.effect(t + 0.1, "sfx", name="whoosh", gain=0.5)
+        elif verb == "sidestep":                         # {"x": 1.5}: one step sideways, face stays to the camera
+            sidestep(a, t, d["x"], d.get("dur", 0.6))
+            walkers.append((t, a))
         elif verb == "backwards":
             backwards(a, t, t + d.get("dur", 1.4), d.get("dist", 5.0))
         elif verb == "get_up":

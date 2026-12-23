@@ -28,10 +28,10 @@ groan(0.0, 0, -9, 0.9); cue(w(0, 2, -0.03), "glass_break", 0, role="hit", anchor
 cue(b(1, 0.02), "whoosh_1", -13, role="whoosh", anchor="start"); cue(w(2, 2), "cloth_3", -5, anchor="start"); cue(w(2, 3), "wood_knock_2", -12, role="hit", anchor="start")
 cue(b(2, 0.75), "heartbeat", -7, anchor="start", max_dur=0.8, fade_out=0.15)
 # 3-5 Dad fights
-groan(b(3, 0.05), 1, -8, 1.4); cue(w(3, 3, 0.05), "hit_soft_1", -1, role="hit", anchor="start"); cue(w(3, 3, 0.02), "swipe_1", -8, role="whoosh", anchor="start"); cue(w(3, 3, 0.38), "bodyfall_1", -5, role="hit", anchor="start")
+groan(b(3, 0.05), 1, -8, 1.4); cue(w(3, 3, 0.05), "hit_soft_1", -1, role="hit", anchor="start"); cue(w(3, 3, 0.02), "swipe_1", -8, role="whoosh", anchor="start"); cue(w(3, 3, 0.38), "bodyfall_1", -9, role="hit", anchor="start")
 groan(b(4, 0.1), 2, -11, 1.2); groan(b(5, 0.05), 3, -9, 1.2); cue(w(5, 2, 0.05), "hit_soft_3", -6, role="hit", anchor="start")
 # 6-12 sunrise: the pounding stops
-for k, t in enumerate((0.05, 0.36, 0.67, 0.98, 1.29)): knock(b(6, t), k, -8 - k * 1.5, pitch=-2)
+for k, t in enumerate((0.05, 0.36, 0.67, 0.98, 1.29)): knock(b(6, t), k, (-8, -10, -16, -14, -16)[k], pitch=-2)
 cue(w(6, 4, 0.1), "bird_1", -16, role="ambience", anchor="start", max_dur=0.9, fade_out=0.3)
 cue(w(7, 1), "door_open_0", -5, anchor="start"); cue(b(7, 0.95), "amb_street", -10, role="ambience", anchor="start", max_dur=6.0, fade_in=0.3, fade_out=0.8)
 cue(b(8, 0.1), "heartbeat", -8, anchor="start", max_dur=1.3, fade_out=0.2)
@@ -45,7 +45,7 @@ groan(b(17, 0.15), 1, -5, 1.4); cue(w(17, 2), "creature_click", -8, anchor="star
 cue(w(18, 3), "deep_boom", -6, role="hit", anchor="start", max_dur=1.0, fade_out=0.5)
 cue(w(19, 1, 0.1), "stair_creak", -14, anchor="start", max_dur=0.4, fade_out=0.15)
 # 21-24 they follow
-cue(w(21, 4), "step_concrete_1", -5, anchor="start"); cue(w(21, 4, 0.25), "step_concrete_3", -7, anchor="start")
+cue(w(21, 2, 0.30), "step_concrete_1", -8, anchor="start"); cue(w(21, 2, 0.58), "step_concrete_3", -7, anchor="start")
 for k, t in enumerate((0.02, 0.07, 0.13)): cue(b(22, t), "stomp_%d" % k, -9 - 2 * k, role="hit", anchor="start", max_dur=0.5, fade_out=0.2)
 cue(b(22, 0.45), "stomp_3", -10, role="hit", anchor="start", max_dur=0.5, fade_out=0.2)
 groan(b(24, 0.1), 3, -13, 1.2, 2200)
@@ -68,7 +68,7 @@ try:
         if str(ev[1]).startswith('step_'):
             f = sorted(glob.glob(SFX + ev[1] + '_[0-9]*.wav'))
             C.append({"t": round(ev[0], 3), "label": ev[1], "file": f[int(ev[0] * 1000 + 7) % len(f)], "role": "foley",
-                      "gain_db": -23, "anchor": "start"})
+                      "gain_db": -27 if ev[0] < 54 else -23, "anchor": "start"})
 except FileNotFoundError:
     pass
 for c in C:
