@@ -116,6 +116,12 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     ambient=dict(color="#b48ad8", strength=0.55),
     sky=[(0.0, "#ffcf8a"), (0.05, "#ff9a62"), (0.2, "#e2607a"), (0.55, "#6a4aa8"), (1.0, "#2d2a6e")],
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
+LOOKS["undead_dawn"] = dict(LOOKS["dusk"], exposure=0.1, sat=0.95, hour=6,      # the dead come home: a pale pink sunrise,
+                            haze=dict(color="#e8b7a0", start=35.0, scale=110.0, max=0.75),   # long shadows, faces readable
+                            sun=dict(energy=2.8, elev=20.0, az=-40.0, color="#ffc38f", angle=2.0),
+                            ambient=dict(color="#a99ac8", strength=0.75),
+                            sky=[(0.0, "#ffd9a0"), (0.06, "#ffb488"), (0.22, "#d98a9a"), (0.55, "#7d78b4"), (1.0, "#3d4a80")])
+LOOKS["undead_dawn_in"] = dict(LOOKS["undead_in"], exposure=0.55, hour=6, ambient=dict(color="#a08fa8", strength=0.95))
 LOOKS["doom"] = dict(          # the monster attack (zero_power): blood-orange horizon under a black-red sky, dark
     # clouds, a low orange-red key from screen-left so faces still read, purple-red shadows, far red haze (starts
     # far out: the kaiju is 100-300 studs away and must stay a dark silhouette, not a fogged shape)

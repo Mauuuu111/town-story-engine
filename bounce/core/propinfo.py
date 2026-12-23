@@ -74,6 +74,8 @@ PROPS = {
     # silent_town part 2 (2026-12-18)
     "fence_panel":  dict(size=(8.0, 0.6, 7.4)),
     "fence_gate":   dict(size=(7.2, 0.5, 7.4)),
+    "police_car":   dict(size=(6.0, 13.2, 5.0)),
+    "police_radio": dict(size=(1.5, 0.9, 4.5)),
     "door_curtain": dict(size=(2.8, 0.4, 6.5)),
     "front_door":   dict(size=(3.7, 0.5, 7.0)),
     "big_bell":     dict(size=(8.8, 8.8, 10.0), zc=-4.6),   # hangs: root at the axle, centre 4.6 below

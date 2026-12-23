@@ -690,12 +690,49 @@ def door_curtain(k):
     k.box((2.8, 0.1, 0.1), (1.85, 0.34, 6.5), "#c9a227", rough=0.35, bevel=0.02)
 
 
+def police_car(k):
+    """A boxy town police car, 6 wide x 13 long, nose to +y, red and blue light bar (glowing) on the roof."""
+    W, D = "#f1f3f5", "#20242c"
+    k.box((5.8, 13.0, 1.9), (0, 0, 1.75), D, rough=0.35, bevel=0.25)
+    k.box((5.86, 5.2, 1.7), (0, -0.4, 1.8), W, rough=0.35, bevel=0.15)            # white doors
+    k.box((5.0, 6.2, 1.7), (0, -0.7, 3.5), W, rough=0.35, bevel=0.35)             # cabin
+    k.box((4.4, 0.16, 1.25), (0, 2.42, 3.5), "#1b2a3a", rough=0.1, bevel=0.05)    # windshield
+    k.box((4.4, 0.16, 1.25), (0, -3.82, 3.5), "#1b2a3a", rough=0.1, bevel=0.05)
+    for s in (1, -1):
+        k.box((0.12, 2.5, 1.15), (s * 2.5, 0.8, 3.5), "#1b2a3a", rough=0.1, bevel=0.04)
+        k.box((0.12, 2.3, 1.15), (s * 2.5, -2.0, 3.5), "#1b2a3a", rough=0.1, bevel=0.04)
+        k.sphere(0.55, (s * 2.98, 0.8, 1.9), "#c9a227", scale=(0.1, 1, 1), rough=0.4)   # badge
+        for y in (4.1, -4.1):
+            k.cyl(1.15, 0.9, (s * 2.65, y, 1.15), "#15171b", rot=(0, 90, 0), rough=0.8)
+            k.cyl(0.55, 0.96, (s * 2.65, y, 1.15), "#aeb4bd", rot=(0, 90, 0), rough=0.3)
+        k.box((1.1, 0.2, 0.55), (s * 2.0, 6.5, 2.0), "#fff3c4", rough=0.2, emit=2.5, bevel=0.05)
+        k.box((1.0, 0.2, 0.45), (s * 2.0, -6.5, 2.0), "#c81e1e", rough=0.3, emit=0.8, bevel=0.05)
+    k.box((2.4, 0.18, 0.6), (0, 6.5, 1.9), "#3a3f48", rough=0.4, bevel=0.03)
+    k.box((5.4, 0.4, 0.5), (0, 6.6, 1.0), "#3a3f48", rough=0.5, bevel=0.08)
+    k.box((3.8, 0.8, 0.16), (0, -0.4, 4.4), "#30343c", rough=0.4, bevel=0.03)
+    k.box((1.75, 0.75, 0.5), (0.95, -0.4, 4.7), "#ff2a2a", rough=0.2, emit=5.0, bevel=0.08)
+    k.box((1.75, 0.75, 0.5), (-0.95, -0.4, 4.7), "#2a5cff", rough=0.2, emit=5.0, bevel=0.08)
+
+
+def police_radio(k):
+    """A chunky handheld police radio standing up: speaker grille, small red light, antenna, knobs."""
+    k.box((1.5, 0.8, 2.6), (0, 0, 1.3), "#23272f", rough=0.55, bevel=0.12)
+    k.box((1.2, 0.1, 1.1), (0, 0.4, 0.85), "#3b414c", rough=0.6, bevel=0.03)
+    for i in range(5):
+        k.box((1.0, 0.08, 0.09), (0, 0.47, 0.5 + i * 0.18), "#0f1115", rough=0.8, bevel=0.0)
+    k.box((1.1, 0.08, 0.6), (0, 0.42, 1.95), "#7fe3b0", rough=0.3, emit=1.4, bevel=0.03)
+    k.sphere(0.13, (0.45, 0.44, 2.42), "#ff2a2a", emit=6.0)
+    k.cyl(0.13, 2.0, (-0.5, 0, 3.5), "#15171b", rough=0.7)
+    k.cyl(0.2, 0.35, (0.2, 0, 2.75), "#15171b", rough=0.6)
+    k.cyl(0.2, 0.3, (0.55, 0, 2.7), "#15171b", rough=0.6)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper fence_panel fence_gate front_door door_curtain").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper fence_panel fence_gate front_door door_curtain police_car police_radio").split()}
 
 
 def build(name, parent=None):

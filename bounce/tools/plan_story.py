@@ -379,7 +379,7 @@ def add_horde(S, b, at, seed):
     """beat["horde"]: [{"area": [x0, y0, x1, y1], "n": 14, "walk": [dx, dy] (studs per second) | "to": [x, y] (all face
     and head for that point, stopping "ring" studs away), "yaw": 0 (standing), "wander": true (every one its own way),
     "avatars": [...], "face": "zombie", "gap": 2.8, "gait": "shamble"|"run", "keep": [[x, y, r]] (stay clear), "at": "w2",
-    "freeze": true (no walking)}] -> zombie extras on a jittered grid."""
+    "freeze": true (no walking), "dist": 1.6 (walk only that far, then stop)}] -> zombie extras on a jittered grid."""
     import random
     for k, h in enumerate(b.get("horde", [])):
         r = random.Random(h.get("seed", seed * 13 + k))
@@ -426,10 +426,10 @@ def add_horde(S, b, at, seed):
             undead(a, seed * 50 + k * 20 + i)
             moving = not h.get("freeze") and ("to" in h or "walk" in h or h.get("wander"))
             if moving:
-                L = max(0.0, d - h.get("ring", 5.0)) if "to" in h else 40.0
+                L = max(0.0, d - h.get("ring", 5.0)) if "to" in h else float(h.get("dist") or 40.0)
                 if L > 0.5:
                     W.walk(a, t0 + r.uniform(0, 0.12), sx + dx / d * L, sy + dy / d * L, scene=None,
-                           gait=h.get("gait", "shamble"), stop_at_end="to" in h)
+                           gait=h.get("gait", "shamble"), stop_at_end="to" in h or bool(h.get("dist")))
             else:
                 SI.hold(a, 0.0, S.duration, kind="alive")
 
