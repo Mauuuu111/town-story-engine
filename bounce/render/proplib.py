@@ -727,12 +727,92 @@ def police_radio(k):
     k.cyl(0.2, 0.3, (0.55, 0, 2.7), "#15171b", rough=0.6)
 
 
+def _cake(k, lit):
+    """A birthday cake on a plate: two layers, dripping icing, ten candles (lit or just blown out)."""
+    k.cyl(1.35, 0.1, (0, 0, 0.05), "#eef2f6", sides=40, bevel=0.03)
+    k.cyl(1.12, 0.62, (0, 0, 0.42), "#f7c9da", sides=40, bevel=0.06)
+    k.cyl(1.17, 0.16, (0, 0, 0.72), "#ffffff", sides=40, bevel=0.06)
+    k.cyl(0.8, 0.45, (0, 0, 1.0), "#f7c9da", sides=36, bevel=0.06)
+    k.cyl(0.85, 0.14, (0, 0, 1.24), "#ffffff", sides=36, bevel=0.06)
+    for i in range(14):                                                                  # icing drips
+        a = 2 * math.pi * i / 14
+        k.sphere(0.13, (1.13 * math.cos(a), 1.13 * math.sin(a), 0.6 - 0.08 * (i % 3)), "#ffffff", scale=(1, 1, 1.7))
+    cols = ("#38bdf8", "#facc15", "#f472b6", "#4ade80", "#a78bfa")
+    for i in range(10):
+        if i < 7:
+            a, r = 2 * math.pi * i / 7 + 0.2, 0.62
+        else:
+            a, r = 2 * math.pi * (i - 7) / 3 + 0.5, 0.24
+        x, y = r * math.cos(a), r * math.sin(a)
+        k.cyl(0.055, 0.5, (x, y, 1.55), cols[i % 5], sides=12, bevel=0.0)
+        if lit:
+            k.sphere(0.085, (x, y, 1.92), "#ffb02e", scale=(1, 1, 1.75), emit=9.0)
+        else:
+            k.sphere(0.03, (x, y, 1.83), "#2a2a2a")
+
+
+def stove(k):
+    """A cooker with a big steaming pot of soup on top."""
+    k.box((3.4, 2.0, 2.3), (0, 0, 1.15), "#e9edf1", rough=0.4, bevel=0.08)
+    k.box((2.6, 0.08, 1.2), (0, 1.02, 0.95), "#2a2f37", rough=0.3, bevel=0.04)
+    k.cyl(0.07, 2.3, (0, 1.12, 1.72), "#9aa3ad", rot=(0, 90, 0), sides=12, bevel=0.0)
+    for i in range(4):
+        k.cyl(0.12, 0.12, (-1.2 + 0.8 * i, 1.03, 2.05), "#e84a5f", rot=(90, 0, 0), sides=14, bevel=0.02)
+    k.cyl(0.95, 0.85, (0, 0, 2.75), "#d8402f", sides=36, rough=0.35, bevel=0.06)
+    k.cyl(0.86, 0.04, (0, 0, 3.16), "#ff9f2e", sides=36, bevel=0.0)
+    for x, y in ((0.3, 0.2), (-0.35, 0.1), (0.05, -0.4)):
+        k.sphere(0.13, (x, y, 3.2), "#7ccf4a", scale=(1, 1, 0.5))
+    for sx in (-1, 1):
+        k.box((0.3, 0.5, 0.12), (sx * 1.05, 0, 2.95), "#2a2f37", bevel=0.04)
+
+
+def ladle(k):
+    k.cyl(0.07, 1.6, (0, 0, 0.9), "#b98a58", sides=12, bevel=0.0)
+    k.sphere(0.26, (0, 0, 0.1), "#b98a58", scale=(1, 0.6, 1.2))
+
+
+def pencil(k):
+    """A chunky yellow pencil, point down (z 0)."""
+    k.cyl(0.13, 1.5, (0, 0, 1.1), "#ffc72e", sides=6, bevel=0.0)
+    k.cyl(0.14, 0.18, (0, 0, 1.92), "#b9c0c8", sides=16, bevel=0.0)
+    k.cyl(0.13, 0.22, (0, 0, 2.1), "#f28aa5", sides=16, bevel=0.03)
+    k.sphere(0.12, (0, 0, 0.32), "#f0d3a4", scale=(1, 1, 1.9))
+    k.sphere(0.05, (0, 0, 0.12), "#222222", scale=(1, 1, 1.8))
+
+
+def room_door(k):
+    """A white bedroom door in its frame, seen from inside (faces +y), 4.8 x 8.2."""
+    k.box((4.8, 0.3, 8.8), (0, 0, 4.4), "#f7efe2", rough=0.6, bevel=0.05)
+    k.box((3.9, 0.2, 8.1), (0, 0.16, 4.05), "#b9794a", rough=0.6, bevel=0.05)
+    for z, h in ((2.1, 2.7), (5.6, 2.9)):
+        for sx in (-1, 1):
+            k.box((1.4, 0.1, h), (sx * 0.88, 0.27, z), "#a5683c", rough=0.6, bevel=0.04)
+    k.sphere(0.2, (1.65, 0.42, 3.7), "#f2c84b", rough=0.3)
+
+
+def pizza_pan(k):
+    """One whole pizza on a round pan, carried flat on a hand."""
+    k.cyl(0.98, 0.1, (0, 0, 0.05), "#9aa3ad", sides=40, rough=0.35, bevel=0.03)
+    k.cyl(0.88, 0.16, (0, 0, 0.15), "#d08a3c", sides=40, bevel=0.06)
+    k.cyl(0.74, 0.06, (0, 0, 0.23), "#ffce4a", sides=40, bevel=0.02)
+    for i, (x, y) in enumerate(((0, 0), (.4, .2), (-.35, .3), (.1, .5), (-.45, -.15), (.3, -.4), (-.12, -.45))):
+        k.cyl(0.13, 0.04, (x, y, 0.27), "#c0392b", sides=16, bevel=0.01)
+
+
+def cake(k):
+    _cake(k, True)
+
+
+def cake_out(k):
+    _cake(k, False)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper fence_panel fence_gate front_door door_curtain police_car police_radio").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper fence_panel fence_gate front_door door_curtain police_car police_radio cake cake_out pizza_pan stove ladle pencil room_door").split()}
 
 
 def build(name, parent=None):

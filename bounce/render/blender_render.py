@@ -174,6 +174,14 @@ for aname, items in (data.get("held") or {}).items():
     for kind, t0, t1 in items:
         HELD.setdefault(aname, []).append((_hand_item(kind, arm), t0, t1))
 
+ARMS4 = {}                                        # second pair of arms (core/arms4.py)
+for aname, rig in rigs.items():
+    _st4 = [fr["actors"][aname]["arms4"] for fr in frames if "arms4" in fr["actors"].get(aname, {})]
+    if _st4:
+        import arms4_render
+        ARMS4[aname] = arms4_render.Kit(aname, rig, bsets, any(s["rider"] for s in _st4), any(s["wrap"] > 0 for s in _st4),
+                                        (data.get("arms4_items") or {}).get(aname), _hand_item)
+
 for aname, rig in rigs.items():
     if any("girth" in fr["actors"].get(aname, {}) for fr in frames[:: max(1, len(frames) // 40)] + frames[-1:]):
         tor = rig["parts"]["Torso"]
@@ -763,6 +771,8 @@ for i, fr in enumerate(frames):
             j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
             j.rotation_euler = e
             j.keyframe_insert("rotation_euler", frame=f)
+        if name in ARMS4:
+            ARMS4[name].pose(st["arms4"], f)
 if dof_log:
     print("DOF (frame, framed h, px, f-stop):", dof_log[:: max(1, len(dof_log) // 8)])
 
@@ -792,6 +802,8 @@ def _apply_frame(scn, *_):
                 root.scale = (rad, rad, 1.0)
         if name in BUGS:
             _bug_update(name, st, vis, t_now)
+        if name in ARMS4:
+            ARMS4[name].show(st["arms4"], vis)
         if name in GOLDHAIR or name in AURA:
             _powers_update(name, vis, t_now, scn.frame_current)
         if name in BELLY:

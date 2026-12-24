@@ -122,6 +122,8 @@ LOOKS["undead_dawn"] = dict(LOOKS["dusk"], exposure=0.1, sat=0.95, hour=6,      
                             ambient=dict(color="#a99ac8", strength=0.75),
                             sky=[(0.0, "#ffd9a0"), (0.06, "#ffb488"), (0.22, "#d98a9a"), (0.55, "#7d78b4"), (1.0, "#3d4a80")])
 LOOKS["undead_dawn_in"] = dict(LOOKS["undead_in"], exposure=0.55, hour=6, ambient=dict(color="#a08fa8", strength=0.95))
+LOOKS["hall_dread"] = dict(LOOKS["hall"], exposure=LOOKS["hall"].get("exposure", 0.0) - 0.75, sat=0.72)      # four_arms: school gone wrong
+LOOKS["blackout"] = dict(LOOKS["undead_in"], exposure=-0.35, ambient=dict(color="#26345a", strength=0.55), hour=0)   # lights off, only the moon
 LOOKS["doom"] = dict(          # the monster attack (zero_power): blood-orange horizon under a black-red sky, dark
     # clouds, a low orange-red key from screen-left so faces still read, purple-red shadows, far red haze (starts
     # far out: the kaiju is 100-300 studs away and must stay a dark silhouette, not a fogged shape)

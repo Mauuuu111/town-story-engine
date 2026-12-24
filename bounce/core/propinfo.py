@@ -49,6 +49,13 @@ PROPS = {
     "oven_mitt":    dict(size=(0.9, 0.7, 1.0), hand=True),
     "mailbag":      dict(size=(1.5, 0.6, 1.4), hand=True),
     "microphone":   dict(size=(1.2, 1.2, 4.9)),
+    "pencil":       dict(size=(0.3, 0.3, 2.2), hand=True, grip=(0.0, 0.0, -0.9)),
+    "room_door":    dict(size=(4.8, 0.5, 8.2)),
+    "stove":        dict(size=(3.4, 2.0, 3.2)),
+    "ladle":        dict(size=(0.5, 0.4, 1.7), hand=True, grip=(0.0, 0.0, -1.2), hold_rot=(150.0, 0.0, 0.0)),
+    "pizza_pan":    dict(size=(2.0, 2.0, 0.3), hand=True, grip=(0.0, 0.55, -1.5)),
+    "cake":         dict(size=(2.7, 2.7, 2.0), hand=True, grip=(-1.5, -0.95, -2.3)),     # carried on both hands
+    "cake_out":     dict(size=(2.7, 2.7, 1.9), hand=True, grip=(-1.5, -0.95, -2.3)),
     "soccer_ball":  dict(size=(1.3, 1.3, 1.3)),
     "cereal_bowl":  dict(size=(1.6, 1.6, 0.7)),
     "wedding_arch": dict(size=(8.0, 1.0, 7.8)),

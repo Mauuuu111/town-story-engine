@@ -655,6 +655,8 @@ class Scene:
                     loc=(x, y, z), yaw=w["yaw"],
                     joints={k: [round(x, 5) for x in v] for k, v in eul.items()},
                     face=a.face_at(t), vis=a.visible_at(t))
+                if getattr(a, "arms4", None):                         # second pair of arms (core/arms4.py)
+                    fr["actors"][a.name]["arms4"] = a.arms4.sample(t)
                 if getattr(a, "girth_keys", None):                    # belly size 0..1 (plan_story sink/girth)
                     g = 0.0
                     for (t0, val, dur) in sorted(a.girth_keys):
@@ -685,6 +687,7 @@ class Scene:
                     captions=self.captions, effects=self.effects, props=self.props, events=self.events(),
                     held={a.name: a.held for a in self.actors if getattr(a, "held", None)},
                     no_holes=bool(getattr(self, "no_holes", False)),
+                    arms4_items={a.name: a.arms4_items for a in self.actors if getattr(a, "arms4_items", None)},
                     fx_actors={a.name: a.fx for a in self.actors if getattr(a, "fx", None)})
 
     def collisions(self, fps=12, shrink=0.35, min_overlap=0.25, skip_extras=True):

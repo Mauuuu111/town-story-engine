@@ -55,6 +55,7 @@ import setinfo  # noqa: E402
 import propinfo  # noqa: E402
 import use as U  # noqa: E402
 import powers as PW  # noqa: E402
+import arms4 as A4  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -616,6 +617,26 @@ def build_beat(plan, i):
         busy.add(d["who"])
         if PW.handle(verb, d, a, t, S, actors, beasts, at, reactions):
             continue
+        if verb == "arms4":                              # lower arms: {"pose": [lsw, lra, rsw, rra], "dur": 0.2}
+            a4 = A4.attach(a, sum(map(ord, d["who"])))
+            if "pose" in d:
+                a4.key(t, d["pose"], d.get("dur", 0.2))
+            if "reach" in d:                             #   "reach": [[x, y, z] left hand, [x, y, z] right hand] torso space
+                (l0, l1, l2), (r0, r1, r2) = A4.reach(-1, *d["reach"][0]), A4.reach(1, *d["reach"][1])
+                a4.key(t, [l0, l1, r0, r1, l2, r2], d.get("dur", 0.2))
+            if "wrap" in d:                              #   "wrap": 1 = the two arms close around the waist from behind
+                a4.wrap.append((t if t > 0.01 else -5.0, float(d["wrap"]), d.get("dur", 0.5)))
+            if d.get("drain"):                           #   "drain": true = sleeves gone, grey from here on
+                a4.drain = t
+            if "rider" in d:                             #   "rider": true = the thing on the back is there
+                a4.rider.append((t if t > 0.01 else -1.0, d["rider"]))
+            if "show" in d:                              #   "show": false = no second pair (yet)
+                a4.shown.append((t if t > 0.01 else -0.5, d["show"]))
+            if "head" in d:                              #   "head": [turn, tilt, peek over a shoulder -1..1]
+                a4.head.append((t if t > 0.01 else -0.9, d["head"][0], d["head"][1], d["head"][2] if len(d["head"]) > 2 else 0.0))
+            if "items" in d:                             #   "items": {"Left Arm": "phone"} held by the lower hands
+                a.arms4_items = d["items"]
+            continue
         if verb == "undead":                             # zombie stance (add before / besides the other verbs)
             undead(a, sum(map(ord, d["who"])), arms=d.get("arms", 74.0), t0=t if t > 0.01 else None)
         elif verb in ("walk", "run", "scurry", "carry", "shamble"):
@@ -1007,6 +1028,10 @@ def build_beat(plan, i):
             crowd.walkers(S, 0.0, dur, n=life[0], seed=11 + i, keep_out=ko, avoid=avoid)
         if life[1]:
             crowd.groups(S, 0.0, dur, n=life[1], seed=61 + i, avoid=avoid)
+    if plan.p.get("four_arms"):                        # "four_arms": ["kai"] = everybody has 4 arms except these roles
+        for k, a in enumerate(S.actors):
+            if a.name not in plan.p["four_arms"] and a.name not in b.get("two_arms", []):
+                A4.attach(a, k)
     if b.get("bus") is not None:
         bus_pass(S, at(b["bus"]), direction=b.get("bus_dir", 1))
     for name, tt, g in b.get("sfx", []):
