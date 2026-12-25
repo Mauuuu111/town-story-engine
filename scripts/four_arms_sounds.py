@@ -24,7 +24,7 @@ def knock(t, k=0, g=-3, **kw):
     cue(t, "door_knock_%d" % (k % 4), g, role="hit", anchor="start", **kw)
 H = dict(role="hit", anchor="start"); A = dict(anchor="start"); W = dict(role="whoosh", anchor="start")
 # 0-1 the hook: they rush in, arms waving
-cue(0.0, "whoosh_1", -4, **W); cue(0.30, "cloth_1", -4, **A); cue(w(0, 5, -0.05), "swipe_1", -9, **W); cue(w(0, 6), "cloth_3", -5, **A)
+cue(0.0, "whoosh_1", -4, **W); cue(0.30, "cloth_1", -4, **A); cue(w(0, 5, -0.05), "swipe_1", -9, **W); cue(w(0, 6), "cloth_3", -8, **A)
 cue(w(1, 1), "cloth_0", -6, **A)
 # 2-5 examples
 for k in range(5): cue(b(2, 0.12 + 0.3 * k), "ui_scratch_%d" % (k % 5), -8, **A)
@@ -49,7 +49,7 @@ cue(w(16, 1), "stair_creak", -14, max_dur=0.5, fade_out=0.2, **A)
 cue(w(17, 2), "hit_soft_0", -4, **H); cue(w(18, 1), "heartbeat", -4, max_dur=1.0, fade_out=0.2, **A)
 cue(w(19, 2), "paint_crack", -8, max_dur=0.9, fade_out=0.3, **A); cue(w(19, 2, 0.1), "creature_click", -10, max_dur=0.6, fade_out=0.2, **A)
 cue(b(20, 0.0), "rumble_2", -8, max_dur=1.6, fade_out=0.5, **H); cue(w(20, 2), "stair_creak", -10, max_dur=0.6, fade_out=0.2, **A)
-cue(w(21, 4, -0.12), "wood_break", -11, max_dur=0.4, fade_out=0.15, **H); cue(w(21, 4, -0.1), "whoosh_2", -6, **W); cue(w(21, 4, 0.02), "deep_boom", -2, max_dur=1.2, fade_out=0.6, **H)
+cue(w(21, 4, -0.12), "wood_break", -11, max_dur=0.4, fade_out=0.15, **H); cue(w(21, 4, -0.1), "whoosh_2", -8, **W); cue(w(21, 4, 0.02), "deep_boom", -5, max_dur=1.2, fade_out=0.6, **H)
 cue(w(22, 1), "creature_click", -4, max_dur=1.0, fade_out=0.3, **A)
 # 23-24 the hallway stops
 for k in range(4): cue(b(23, 0.05 + 0.26 * k), "step_tile_%d" % k, -8, **A)
