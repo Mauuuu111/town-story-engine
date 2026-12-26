@@ -1,0 +1,9 @@
+{
+  "use": "hospital corridor, hospital hallway, running through the hospital",
+  "look": "ward",
+  "surface": "tile",
+  "ambience": null,
+  "stage": [-4, -40, 4, 10],
+  "lanes": [],
+  "spots": []
+}

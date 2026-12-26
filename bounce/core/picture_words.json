@@ -537,7 +537,7 @@
    ],
    "need": [
     "verb:give",
-    "verb:beam"
+    "verb:beam", "held:vial"
    ]
   },
   {
@@ -819,7 +819,7 @@
     "clinic"
    ],
    "need": [
-    "set:doctor_office",
+    "set:doctor_office", "set:hospital", "set:hospital_front", "set:hospital_hall", "set:hospital_booth",
     "verb:scoop"
    ]
   },
@@ -901,7 +901,7 @@
    ],
    "need": [
     "verb:photo",
-    "prop:shelf_photo",
+    "prop:shelf_photo", "prop:wall_photo",
     "held:camera"
    ]
   },
@@ -959,7 +959,7 @@
     "set:maze_deadend",
     "set:maze_exit",
     "set:maze_aerial",
-    "prop:maze_slab"
+    "prop:maze_slab", "prop:wall_photo"
    ]
   },
   {
@@ -1039,7 +1039,7 @@
     "blasted"
    ],
    "need": [
-    "verb:beam",
+    "verb:beam", "held:vial",
     "glow:beam"
    ]
   },
@@ -1058,7 +1058,7 @@
    ],
    "need": [
     "verb:give",
-    "verb:beam",
+    "verb:beam", "held:vial",
     "verb:point",
     "verb:wave",
     "verb:pose",

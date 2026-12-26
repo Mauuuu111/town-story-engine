@@ -83,6 +83,8 @@ def _visible_prop(p, t):
 def _prop_boxes(S, t):
     out = []
     for p in S.props:
+        if p.get("see"):                       # glass, bars: you can see the person behind it
+            continue
         if p.get("kind") in ("box", "lib") and _visible_prop(p, t):
             x, y, z, yaw = _prop_at(p, t)
             sx, sy, sz = p["size"]

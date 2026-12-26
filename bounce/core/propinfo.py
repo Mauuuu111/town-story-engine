@@ -85,6 +85,16 @@ PROPS = {
     "police_radio": dict(size=(1.5, 0.9, 4.5)),
     "door_curtain": dict(size=(2.8, 0.4, 6.5)),
     "front_door":   dict(size=(3.7, 0.5, 7.0)),
+    # the hospital (2026-12-26); see: you can look through it, so it never blocks a face
+    "cage":         dict(size=(6.4, 6.4, 8.0), see=True),
+    "glass_wall":   dict(size=(9.4, 0.5, 9.0), see=True),
+    "hospital_door": dict(size=(4.9, 0.4, 8.0), see=True),
+    "lock_bar":     dict(size=(10.6, 0.6, 0.8)),
+    "vial":         dict(size=(0.66, 0.66, 1.6), hand=True),
+    "syringe":      dict(size=(0.7, 0.4, 2.5), hand=True, grip=(0.0, 0.0, -1.1), hold_rot=(180.0, 0.0, 0.0)),
+    "drop":         dict(size=(0.4, 0.4, 0.8)),
+    "wall_photo":   dict(size=(3.3, 0.25, 4.0)),
+    "hospital_bed": dict(size=(2.8, 6.4, 3.2)),
     "big_bell":     dict(size=(8.8, 8.8, 10.0), zc=-4.6),   # hangs: root at the axle, centre 4.6 below
     "slipper":      dict(size=(1.0, 2.1, 1.0)),
     "big_bell_bare": dict(size=(8.8, 8.8, 7.0), zc=-3.6),

@@ -397,6 +397,20 @@ def undead(a, seed=0, arms=74.0, t0=None):
                 "head.tilt": k * (tilt + 4 * s), "torso.pitch": k * 4}
 
 
+def knock_layer(a, times, jit=0.0):
+    """The right fist swings up just before each time and hits on it (added on top of the zombie arms)."""
+    @a.layer
+    def fn(actor, t):
+        v = 0.0
+        for q in times:
+            u = t - (q + jit)
+            if -0.22 < u <= -0.05:
+                v = max(v, (u + 0.22) / 0.17)
+            elif -0.05 < u < 0.0:
+                v = max(v, -u / 0.05)
+        return {"rarm.swing": 46.0 * v, "torso.pitch": -5.0 * v}
+
+
 def add_horde(S, b, at, seed):
     """beat["horde"]: [{"area": [x0, y0, x1, y1], "n": 14, "walk": [dx, dy] (studs per second) | "to": [x, y] (all face
     and head for that point, stopping "ring" studs away), "yaw": 0 (standing), "wander": true (every one its own way),
@@ -446,6 +460,8 @@ def add_horde(S, b, at, seed):
             a.zombie = True
             a.face(-0.1, h.get("face") or r.choice(("zombie", "zombie_bite", "zombie_bite")))
             undead(a, seed * 50 + k * 20 + i)
+            if h.get("knock"):                           # "knock": ["w1", 0.5]: everyone raises a fist and hits at those times
+                knock_layer(a, [at(q) for q in h["knock"]], r.uniform(-.03, .03))
             moving = not h.get("freeze") and ("to" in h or "walk" in h or h.get("wander"))
             if moving:
                 L = max(0.0, d - h.get("ring", 5.0)) if "to" in h else float(h.get("dist") or 40.0)
@@ -990,6 +1006,8 @@ def build_beat(plan, i):
             lp = dict(kind="lib", prop=pr["prop"], name=nm, said=said, pos=(px, py, pz),
                       yaw=pr.get("yaw", 0), scale=pr.get("scale", 1.0),
                       size=tuple(v * pr.get("scale", 1.0) for v in propinfo.size(pr["prop"])))
+            if propinfo.PROPS.get(pr["prop"], {}).get("see"):
+                lp["see"] = True
             if propinfo.PROPS.get(pr["prop"], {}).get("zc") is not None:    # hanging props: centre below the root
                 lp["zc"] = propinfo.PROPS[pr["prop"]]["zc"] * pr.get("scale", 1.0)
             if pr.get("path"):          # moving prop: [[t, x, y, yaw(, z, pitch, scale)], ...], t = seconds or "wN"

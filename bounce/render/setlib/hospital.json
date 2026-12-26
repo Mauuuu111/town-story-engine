@@ -1,0 +1,9 @@
+{
+  "use": "hospital, lab, inside the hospital, front doors, ward",
+  "look": "ward",
+  "surface": "tile",
+  "ambience": null,
+  "stage": [-9, -9, 9, 10],
+  "lanes": [],
+  "spots": []
+}

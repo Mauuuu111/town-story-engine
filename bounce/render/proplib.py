@@ -456,6 +456,149 @@ def jungle_gym(k):
             k.cyl(0.11, 3.0, (x, 0, z), yel, rot=(90, 0, 0), sides=10)
 
 
+def _glass(k, size, loc, rot=(0, 0, 0), color="#bfeaf6", strength=0.35, alpha=0.10):
+    """See-through sheet: faint glow, no shadow."""
+    ob = k.box(size, loc, color, rot=rot, bevel=0.0)
+    key = ("glass", color, strength, alpha)
+    if key not in _MATS:
+        _MATS[key] = S.emit_mat("prop_glass_%d" % int(alpha * 100), color, strength, alpha=alpha)
+    ob.data.materials.clear()
+    ob.data.materials.append(_MATS[key])
+    ob.visible_shadow = False
+    return ob
+
+
+def _picture(k, path, w, h, loc, emit=0.35):
+    """A flat image facing +y (w x h studs), read from assets/generated/<path>."""
+    import os
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    bm = bmesh.new()
+    vs = [bm.verts.new(v) for v in ((w / 2, 0, -h / 2), (-w / 2, 0, -h / 2), (-w / 2, 0, h / 2), (w / 2, 0, h / 2))]
+    f = bm.faces.new(vs)
+    uv = bm.loops.layers.uv.new("UVMap")
+    for lp, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        lp[uv].uv = c
+    f.normal_update()
+    if f.normal.y < 0:
+        f.normal_flip()
+    me = bpy.data.meshes.new(k.name + "_pic")
+    bm.to_mesh(me)
+    bm.free()
+    m = S.mat("pic_" + path, "#ffffff", 0.7, 0.0, 0.1)
+    nt = m.node_tree
+    im = nt.nodes.new("ShaderNodeTexImage")
+    im.image = bpy.data.images.load(os.path.join(root, "assets", "generated", path), check_existing=True)
+    b = nt.nodes["Principled BSDF"]
+    nt.links.new(im.outputs["Color"], b.inputs["Base Color"])
+    nt.links.new(im.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = emit
+    me.materials.append(m)
+    ob = bpy.data.objects.new(k.name + "_pic", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = k.root
+    ob.location = loc
+    return ob
+
+
+# ------------------------------------------------------------------ the hospital (the dead come home part 3, 2026-12-26)
+
+def cage(k):
+    """A steel holding cage, 6 x 6 x 8, bars on all four sides (someone stands inside)."""
+    st, dk = "#5b636e", "#343a43"
+    for z in (0.15, 7.85):
+        for y in (-3.0, 3.0):
+            k.box((6.4, 0.4, 0.4), (0, y, z), dk, rough=0.4, bevel=0.05)
+        for x in (-3.0, 3.0):
+            k.box((0.4, 6.4, 0.4), (x, 0, z), dk, rough=0.4, bevel=0.05)
+    k.box((6.2, 6.2, 0.12), (0, 0, 0.06), "#2a2f37", rough=0.6, bevel=0.0)
+    for x in (-3.0, 3.0):
+        for y in (-3.0, 3.0):
+            k.box((0.42, 0.42, 8.0), (x, y, 4.0), dk, rough=0.4, bevel=0.05)
+    for i in range(1, 6):
+        q = -3.0 + i
+        for y in (-3.0, 3.0):
+            k.cyl(0.085, 7.6, (q, y, 4.0), st, rough=0.3, sides=10, bevel=0.0)
+        for x in (-3.0, 3.0):
+            k.cyl(0.085, 7.6, (x, q, 4.0), st, rough=0.3, sides=10, bevel=0.0)
+    k.box((0.7, 0.3, 0.9), (2.4, 3.15, 3.4), "#c9a227", rough=0.35, bevel=0.06)
+
+
+def glass_wall(k):
+    """One big sheet of thick glass in a steel frame, 9 wide x 9 high (actors behind it stay visible)."""
+    fr = "#9fb0ba"
+    for x in (-4.5, 4.5):
+        k.box((0.4, 0.5, 9.0), (x, 0, 4.5), fr, rough=0.3, bevel=0.05)
+    for z in (0.2, 8.9):
+        k.box((9.4, 0.5, 0.4), (0, 0, z), fr, rough=0.3, bevel=0.05)
+    _glass(k, (8.7, 0.08, 8.4), (0, 0, 4.55))
+    for x, w in ((-2.6, 0.5), (-1.7, 0.18), (2.5, 0.32)):
+        _glass(k, (w, 0.02, 9.3), (x, 0.08, 4.55), rot=(0, 24, 0), color="#ffffff", strength=0.8, alpha=0.13)
+
+
+def hospital_door(k):
+    """One leaf of the hospital's glass front doors, 4.9 wide x 8 high, bottom edge at the root (pitch it to fall)."""
+    fr = "#7d8b95"
+    for x in (-2.3, 2.3):
+        k.box((0.32, 0.36, 8.0), (x, 0, 4.0), fr, rough=0.3, bevel=0.04)
+    for z, h in ((0.45, 0.9), (3.3, 0.3), (7.8, 0.4)):
+        k.box((4.9, 0.36, h), (0, 0, z), fr, rough=0.3, bevel=0.04)
+    _glass(k, (4.4, 0.06, 6.9), (0, 0, 4.3))
+    _glass(k, (0.35, 0.02, 7.0), (0.7, 0.05, 4.3), rot=(0, 22, 0), color="#ffffff", strength=0.8, alpha=0.06)
+    k.box((0.9, 0.05, 0.28), (0, 0.06, 5.9), "#d92d2d", rough=0.5, emit=0.4, bevel=0.0)
+    k.box((0.28, 0.05, 0.9), (0, 0.07, 5.9), "#d92d2d", rough=0.5, emit=0.4, bevel=0.0)
+
+
+def lock_bar(k):
+    """A heavy steel bar that drops across the double doors, with a red light."""
+    k.box((10.6, 0.5, 0.8), (0, 0, 0.4), "#4a525c", rough=0.35, bevel=0.08)
+    for i in range(6):
+        k.box((0.5, 0.06, 0.7), (-4.4 + i * 1.76, 0.26, 0.4), "#e0b420", rot=(0, 18, 0), rough=0.5, bevel=0.0)
+    k.sphere(0.36, (0, 0.34, 0.4), "#ff2a2a", emit=6.0)
+
+
+def vial(k):
+    """A small glass bottle of glowing green medicine with a dropper top."""
+    k.cyl(0.3, 0.95, (0, 0, 0.5), "#4dff95", rough=0.15, emit=0.9, sides=16)
+    k.cyl(0.33, 0.14, (0, 0, 0.08), "#dfeef2", rough=0.2, sides=16)
+    k.cyl(0.2, 0.3, (0, 0, 1.1), "#dfeef2", rough=0.2, sides=14)
+    k.cyl(0.17, 0.45, (0, 0, 1.42), "#c0392b", rough=0.6, sides=14)
+
+
+def syringe(k):
+    """A big hospital syringe of glowing green, needle down (z 0)."""
+    k.cyl(0.035, 0.7, (0, 0, 0.35), "#dfe7ec", rough=0.2, sides=8, bevel=0.0)
+    k.cyl(0.13, 0.2, (0, 0, 0.75), "#ffffff", rough=0.3, sides=12)
+    k.cyl(0.2, 0.9, (0, 0, 1.28), "#4dff95", rough=0.15, emit=0.9, sides=16)
+    k.cyl(0.21, 0.35, (0, 0, 1.88), "#eef6f8", rough=0.2, sides=16)
+    k.box((0.7, 0.2, 0.08), (0, 0, 2.05), "#ffffff", bevel=0.02)
+    k.cyl(0.07, 0.4, (0, 0, 2.25), "#cfd8dd", sides=10, bevel=0.0)
+    k.cyl(0.2, 0.08, (0, 0, 2.46), "#ffffff", sides=14)
+
+
+def drop(k):
+    """One glowing green drop."""
+    k.sphere(0.2, (0, 0, 0.2), "#4dff95", rough=0.1, emit=2.2)
+    k.cyl(0.15, 0.36, (0, 0, 0.46), "#4dff95", r2=0.01, rough=0.1, emit=2.2, sides=14, bevel=0.0)
+
+
+def wall_photo(k):
+    """The framed photo of Nova in the hospital (assets/generated/photo_nova.png), 3 x 3.7, back at y = 0."""
+    k.box((3.3, 0.16, 4.0), (0, 0.08, 2.0), "#2f2a28", rough=0.5, bevel=0.05)
+    k.box((3.0, 0.06, 3.7), (0, 0.17, 2.0), "#f4f1e8", rough=0.8, bevel=0.0)
+    _picture(k, "photo_nova.png", 2.9, 3.6, (0, 0.215, 2.0))
+
+
+def hospital_bed(k):
+    """A rolling hospital bed (gurney)."""
+    k.box((2.8, 6.4, 0.6), (0, 0, 2.5), "#dfe9ee", rough=0.8, bevel=0.14)
+    k.box((2.4, 1.4, 0.4), (0, -2.3, 2.95), "#ffffff", rough=0.9, bevel=0.14)
+    for x in (-1.25, 1.25):
+        k.box((0.12, 5.6, 0.12), (x, 0, 2.05), "#9fb0ba", rough=0.3, bevel=0.0)
+        for y in (-2.6, 2.6):
+            k.box((0.14, 0.14, 1.8), (x, y, 1.15), "#9fb0ba", rough=0.3, bevel=0.0)
+            k.sphere(0.26, (x, y, 0.27), "#22262c", rough=0.7)
+
+
 def exam_bed(k):
     k.box((2.6, 6.0, 0.5), (0, 0, 2.6), "#93c5fd", rough=0.7, bevel=0.12)                # padded top
     k.box((2.7, 6.1, 0.2), (0, 0, 2.3), "#e5e7eb", bevel=0.05)
@@ -812,7 +955,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper fence_panel fence_gate front_door door_curtain police_car police_radio cake cake_out pizza_pan stove ladle pencil room_door").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper fence_panel fence_gate front_door door_curtain police_car police_radio cake cake_out cage glass_wall hospital_door lock_bar vial syringe drop wall_photo hospital_bed pizza_pan stove ladle pencil room_door").split()}
 
 
 def build(name, parent=None):

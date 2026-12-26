@@ -1,0 +1,9 @@
+{
+  "use": "outside the hospital, hospital building, hospital entrance",
+  "look": "undead_dawn",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-20, -15, 20, 25],
+  "lanes": [],
+  "spots": []
+}

@@ -1,0 +1,19 @@
+{
+  "name": "dr_vane",
+  "role": "the hospital doctor (The Dead Come Home): bald, round glasses, long white coat",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#e7c3a6",
+    "torso": "#e7c3a6",
+    "left_arm": "#e7c3a6",
+    "right_arm": "#e7c3a6",
+    "left_leg": "#e7c3a6",
+    "right_leg": "#e7c3a6"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    82104552249669
+  ],
+  "shirt": 126462784559736,
+  "pants": 6432414011
+}

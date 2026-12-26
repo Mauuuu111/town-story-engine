@@ -1,0 +1,26 @@
+{
+  "name": "nova_clean",
+  "role": "Nova before any of it: no bandage, no bite",
+  "height": 0.86,
+  "body_colors": {
+    "head": "#C68A5E",
+    "torso": "#C68A5E",
+    "left_arm": "#C68A5E",
+    "right_arm": "#C68A5E",
+    "left_leg": "#C68A5E",
+    "right_leg": "#C68A5E"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    6794704014
+  ],
+  "shirt": 5048723987,
+  "pants": 6148824386,
+  "recolor": {
+    "like": "mia",
+    "hue": 0.0,
+    "sat": 1.0,
+    "val": 1.0,
+    "acc_hue": null
+  }
+}
