@@ -76,7 +76,6 @@ cue(w(44, 2, 0.12), "ui_glitch_1", -19, anchor="start", max_dur=0.25, fade_out=0
 cue(b(45, 0.4), "cloth_1", -9, anchor="start"); boom(b(46, 0.0), -8)
 cue(b(47, 0.0), "heartbeat", -4, anchor="start", max_dur=1.45, fade_out=0.15); cue(b(49, 0.05), "heartbeat", 0, anchor="start", max_dur=1.25, fade_out=0.1)
 cue(b(49, 1.36), "deep_boom", -3, role="hit", anchor="start", max_dur=0.9, fade_out=0.4)
-for k, t in enumerate((2.33, 2.93, 3.53)): knock(b(49, t), k + 1, 0, pitch=-2); cue(b(49, t), "door_bang", -9, role="hit", anchor="start", max_dur=0.45, fade_out=0.15)
 
 eng = CLIP + 'sfx_engine.json'
 try:
