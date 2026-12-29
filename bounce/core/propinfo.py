@@ -116,9 +116,9 @@ PROPS = {
     "cafe_table":   dict(size=(3.8, 3.8, 2.9)),
     "stool":        dict(size=(1.9, 1.9, 1.55)),
     # curly fries are a felony (2026-12-29)
-    "curly_fry":    dict(size=(1.5, 1.5, 2.4), hand=True, grip=(0.0, -0.3, -1.9), hold_rot=(-90.0, 0.0, 0.0)),
+    "curly_fry":    dict(size=(1.1, 1.1, 1.75), hand=True, grip=(0.0, -0.3, -1.9), hold_rot=(-90.0, 0.0, 0.0)),
     "curly_fries":  dict(size=(1.3, 0.8, 2.0), hand=True, grip=(0.0, -0.4, -1.9), hold_rot=(-90.0, 0.0, 0.0)),
-    "fry_feast":    dict(size=(8.6, 3.2, 4.6)),
+    "fry_feast":    dict(size=(8.6, 3.2, 3.9)),
     "banana_straight": dict(size=(0.4, 0.4, 2.35), hand=True, grip=(0.0, -0.5, -1.85), hold_rot=(-90.0, 0.0, 0.0)),
     "banana_crate": dict(size=(7.1, 2.6, 3.5)),
     "umbrella":     dict(size=(5.5, 5.5, 5.5), hand=True, grip=(0.0, -0.3, -1.85), hold_rot=(-90.0, 0.0, 0.0), see=True),
@@ -132,7 +132,7 @@ PROPS = {
     "stopwatch":    dict(size=(1.9, 0.4, 2.3), hand=True, grip=(0.0, -0.2, -1.9), hold_rot=(-90.0, 0.0, 180.0)),
     "grill":        dict(size=(3.3, 3.3, 3.3)),
     "steak":        dict(size=(2.2, 2.0, 0.4), hand=True),
-    "sheriff_hat":  dict(size=(3.7, 3.7, 2.9), hand=True, grip=(0.0, 0.1, -2.6), hold_rot=(-90.0, 0.0, 0.0)),
+    "sheriff_hat":  dict(size=(3.7, 3.7, 1.3), hand=True, grip=(0.0, 0.1, -2.6), hold_rot=(-90.0, 0.0, 0.0)),
     "tumbleweed":   dict(size=(2.3, 2.3, 2.3), see=True),
     "bell_hammer":  dict(size=(1.0, 1.0, 2.4), zc=-1.2, hand=True, grip=(0.0, 0.0, -1.7), hold_rot=(0.0, 0.0, 0.0)),
                     # held: loop in the fist, rod and ball run on along the arm like a club

@@ -1154,7 +1154,7 @@ def _coil(k, turns, R, r, pitch, loc=(0, 0, 0), axis="z", color=FRY, taper=0.0):
 
 def curly_fry(k):
     """One curly fry standing on end, 1.5 wide x 2.4 tall."""
-    _coil(k, 3.6, 0.55, 0.2, 0.56, (0, 0, 0.2))
+    _coil(k, 3.4, 0.4, 0.15, 0.42, (0, 0, 0.16))
 
 
 def curly_fries(k):
@@ -1175,7 +1175,7 @@ def fry_feast(k):
     r = random.Random(4)
     for i in range(34):
         x = r.uniform(-3.7, 3.7)
-        h = 1.7 * (1 - abs(x) / 4.6)
+        h = 0.9 * (1 - abs(x) / 4.6)
         _coil(k, r.uniform(1.8, 3.2), r.uniform(0.3, 0.46), 0.14, 0.38, (x, r.uniform(-0.9, 1.0), 2.8 + r.uniform(0, h)), axis=("z", "x")[i % 2], color=(FRY, FRY_D)[i % 3 == 0])
 
 
@@ -1273,7 +1273,8 @@ def straight_menu(k):
 def stopwatch(k):
     k.cyl(0.95, 0.3, (0, 0, 1.0), "#c9ced6", rot=(90, 0, 0), sides=36, rough=0.25)
     k.box((0.28, 0.28, 0.4), (0, 0, 2.05), "#c92a2a", rough=0.4)
-    _picture(k, "watch_nine.png", 1.15, 1.15, (0, 0.17, 1.0), emit=0.4)
+    k.cyl(0.8, 0.32, (0, 0, 1.0), "#ffffff", rot=(90, 0, 0), sides=36, emit=0.3)
+    _picture(k, "watch_nine.png", 1.05, 1.05, (0, 0.18, 1.0), emit=0.4)
 
 
 def grill(k):
@@ -1304,7 +1305,6 @@ def sheriff_hat(k):
     k.torus(1.05, 0.05, (0, 0, 1.1), "#3e2818")
     k.cyl(1.85, 0.12, (0, 0, 1.2), "#b28652", sides=40, rough=0.9)
     k.cyl(0.98, 0.04, (0, 0, 1.27), "#3a2a1b", sides=36)
-    _coil(k, 3.2, 0.46, 0.17, 0.5, (0, 0, 1.2))
 
 
 def tumbleweed(k):
