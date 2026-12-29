@@ -1,0 +1,20 @@
+{
+  "name": "town_yellow",
+  "role": "a grown-up in town (rainbow tee)",
+  "height": 1.15,
+  "body_colors": {
+    "head": "#D9A27A",
+    "torso": "#D9A27A",
+    "left_arm": "#D9A27A",
+    "right_arm": "#D9A27A",
+    "left_leg": "#D9A27A",
+    "right_leg": "#D9A27A"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    18612807700,
+    63690008
+  ],
+  "shirt": "assets/generated/clothes/tee_2.png",
+  "pants": 5330985959
+}

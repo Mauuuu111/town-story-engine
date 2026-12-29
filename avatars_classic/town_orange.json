@@ -1,0 +1,19 @@
+{
+  "name": "town_orange",
+  "role": "a grown-up in town (rainbow tee)",
+  "height": 1.15,
+  "body_colors": {
+    "head": "#8D5A3B",
+    "torso": "#8D5A3B",
+    "left_arm": "#8D5A3B",
+    "right_arm": "#8D5A3B",
+    "left_leg": "#8D5A3B",
+    "right_leg": "#8D5A3B"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    96968594526885
+  ],
+  "shirt": "assets/generated/clothes/tee_1.png",
+  "pants": 6432414011
+}

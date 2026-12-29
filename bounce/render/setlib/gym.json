@@ -1,0 +1,14 @@
+{
+  "use": "gym, workout, weights",
+  "look": "hall",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [
+    -12,
+    -5,
+    12,
+    9
+  ],
+  "lanes": [],
+  "spots": []
+}

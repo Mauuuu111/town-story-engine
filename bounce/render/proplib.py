@@ -950,9 +950,182 @@ def cake_out(k):
     _cake(k, False)
 
 
+# ------------------------------------------------------------------ I have to tell my dads (2026-12-29)
+def torch(k):
+    """A party torch: wooden stick, wrapped head and a big glowing flame."""
+    k.cyl(0.11, 2.3, (0, 0, 1.15), "#7a4a24", sides=12)
+    k.cyl(0.24, 0.55, (0, 0, 2.35), "#4a3524", r2=0.3, sides=14)
+    k.sphere(0.36, (0, 0, 2.95), "#ff7a1a", scale=(1, 1, 1.5), emit=5.0)
+    k.sphere(0.23, (0.02, 0.05, 3.2), "#ffd34d", scale=(1, 1, 1.9), emit=8.0)
+    k.sphere(0.12, (-0.12, 0, 3.65), "#ff9d2e", scale=(1, 1, 1.8), emit=6.0)
+
+
+def pride_flag(k):
+    """A rainbow flag on a pole (six stripes, a little wave)."""
+    k.cyl(0.07, 5.2, (0, 0, 2.6), "#e9ecef", sides=10)
+    for i, c in enumerate(("#e5383b", "#ff8c1a", "#ffd60a", "#2fb344", "#2f6fed", "#8f3fd1")):
+        for j in range(5):
+            k.box((0.72, 0.06, 0.42), (0.4 + 0.7 * j, 0.14 * math.sin(j * 1.3), 4.95 - i * 0.42), c,
+                  rot=(0, 0, 14 * math.cos(j * 1.3)), rough=0.8, emit=0.12, bevel=0.0)
+
+
+def bouquet(k):
+    k.cyl(0.12, 1.0, (0, 0, 0.55), "#f8f3e6", r2=0.5, sides=12)
+    for i, (x, y, z) in enumerate(((0, 0, 1.35), (.34, .1, 1.2), (-.34, .1, 1.2), (.15, -.3, 1.15), (-.15, .33, 1.1))):
+        k.sphere(0.27, (x, y, z), ("#e5383b", "#ff5d8f", "#e5383b", "#ff8fab", "#ff5d8f")[i], rough=0.7)
+        k.sphere(0.2, (x * 1.3, y * 1.3, z - 0.28), "#2f9e44", rough=0.8)
+
+
+def heart(k):
+    """A chunky glowing red heart, front +y, base at z = 0."""
+    import bmesh as _bm
+    bm = _bm.new()
+    pts = []
+    for i in range(40):
+        t = 2 * math.pi * i / 40
+        pts.append((16 * math.sin(t) ** 3 / 17.0, (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17.0 + 1.0))
+    a = [bm.verts.new((x, 0.16, z)) for x, z in pts]
+    b = [bm.verts.new((x, -0.16, z)) for x, z in pts]
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    for i in range(40):
+        bm.faces.new((a[i], b[i], b[(i + 1) % 40], a[(i + 1) % 40]))
+    _bm.ops.recalc_face_normals(bm, faces=bm.faces)
+    k._ob(bm, "#ff2f55", (0, 0, 0), (0, 0, 0), 0.35, 1.1, 0.06, False)
+
+
+def cake_party(k):
+    """A big sheet cake tipped toward the camera so everybody can read it."""
+    tilt = 24
+    k.box((6.2, 0.16, 4.3), (0, 0.0, 2.1), "#d9a441", rot=(tilt, 0, 0), rough=0.4)
+    k.box((5.8, 0.9, 3.9), (0, 0.5, 2.32), "#f7c9da", rot=(tilt, 0, 0), bevel=0.15)
+    pic = _picture(k, "cake_dumbass.png", 5.3, 3.4, (0, 0.5 + 0.475 * math.cos(math.radians(tilt)), 2.32 + 0.475 * math.sin(math.radians(tilt))), emit=0.28)
+    pic.rotation_euler = (math.radians(tilt), 0, 0)
+    c, s = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    n = 0
+    for i in range(17):
+        for z in (-1.85, 1.85):
+            x = -2.8 + 5.6 * i / 16
+            k.sphere(0.24, (x, 0.5 + 0.44 * c - z * s, 2.32 + 0.44 * s + z * c), ("#ffffff", "#ff8fab")[n % 2])
+            n += 1
+    for i in range(1, 11):
+        for x in (-2.8, 2.8):
+            z = -1.85 + 3.7 * i / 11
+            k.sphere(0.24, (x, 0.5 + 0.44 * c - z * s, 2.32 + 0.44 * s + z * c), ("#ffffff", "#ff8fab")[n % 2])
+            n += 1
+
+
+def cake_plain(k):
+    """Grandma's cake (no candles)."""
+    k.cyl(1.35, 0.1, (0, 0, 0.05), "#eef2f6", sides=40)
+    k.cyl(1.12, 0.62, (0, 0, 0.42), "#6b3a1e", sides=40, bevel=0.06)
+    k.cyl(1.17, 0.18, (0, 0, 0.74), "#fff3e6", sides=40, bevel=0.06)
+    k.cyl(0.78, 0.5, (0, 0, 1.05), "#6b3a1e", sides=36, bevel=0.06)
+    k.cyl(0.83, 0.16, (0, 0, 1.32), "#fff3e6", sides=36, bevel=0.06)
+    for i in range(8):
+        a = 2 * math.pi * i / 8
+        k.sphere(0.13, (0.98 * math.cos(a), 0.98 * math.sin(a), 0.9), "#e5383b")
+    k.sphere(0.2, (0, 0, 1.52), "#e5383b")
+
+
+def cake_smash(k):
+    """The same cake after meeting the floor."""
+    r = random.Random(5)
+    k.cyl(1.9, 0.07, (0, 0, 0.04), "#fff3e6", sides=26)
+    k.cyl(1.35, 0.1, (0.9, -0.5, 0.35), "#eef2f6", rot=(24, 10, 0), sides=40)
+    for i in range(30):
+        a, d = r.uniform(0, 6.28), r.uniform(0.1, 2.0)
+        q = r.uniform(0.16, 0.5)
+        k.sphere(q, (d * math.cos(a), d * math.sin(a), q * 0.45), ("#6b3a1e", "#fff3e6", "#6b3a1e", "#5a2f18")[i % 4],
+                 scale=(1.2, 1, 0.65), rough=0.8)
+    for i in range(9):
+        a, d = r.uniform(0, 6.28), r.uniform(0.6, 2.7)
+        k.sphere(0.14, (d * math.cos(a), d * math.sin(a), 0.14), "#e5383b")
+
+
+def cargo_pants(k):
+    """One pair of cargo shorts (hangs from its waistband: top at z = 0, 1.9 tall)."""
+    A, D, L = "#b59b6a", "#8d7548", "#cbb283"
+    k.box((1.9, 0.5, 0.75), (0, 0, -0.38), A, rough=0.9, bevel=0.1)
+    k.box((1.94, 0.54, 0.16), (0, 0, -0.08), "#5a4126", rough=0.7)
+    k.box((0.26, 0.6, 0.2), (0, 0.01, -0.08), "#e0c060", rough=0.3)
+    for s in (1, -1):
+        k.box((0.9, 0.5, 1.3), (s * 0.5, 0, -1.25), A, rot=(0, -4 * s, 0), rough=0.9, bevel=0.1)
+        k.box((0.6, 0.62, 0.62), (s * 0.55, 0, -1.25), L, rough=0.9, bevel=0.05)
+        k.box((0.66, 0.68, 0.22), (s * 0.55, 0, -0.98), D, rough=0.9, bevel=0.04)
+
+
+def shorts_line(k):
+    """Nine pairs of cargo shorts on a washing line (3 rows of 3, 8.4 wide)."""
+    for x in (-4.4, 4.4):
+        k.cyl(0.16, 9.2, (x, 0, 4.6), "#8a5a30", sides=12)
+    for z in (9.0, 6.45, 3.9):
+        k.cyl(0.05, 8.8, (0, 0, z), "#f1f3f5", rot=(0, 90, 0), sides=8)
+        for x in (-2.75, 0.0, 2.75):
+            sub = Kit(k.name + "_s")
+            cargo_pants(sub)
+            sub.root.parent = k.root
+            sub.root.location = (x, 0, z)
+            sub.root.scale = (1.15, 1.0, 1.12)
+            for dx in (-0.8, 0.8):
+                k.box((0.12, 0.3, 0.4), (x + dx, 0, z), "#e8743b", bevel=0.0)
+
+
+def fire(k):
+    """A friendly bonfire flame, 2.6 wide x 4 tall."""
+    for x, y, h, q, c, e in ((0, 0, 3.6, 0.95, "#e8380d", 1.5), (0.75, -0.1, 2.5, 0.6, "#f04a10", 1.5), (-0.8, -0.05, 2.8, 0.62, "#f04a10", 1.5),
+                             (0.1, 0.35, 2.5, 0.62, "#ff8a1a", 2.0), (0.62, 0.3, 1.6, 0.4, "#ff9d2e", 2.0), (-0.55, 0.3, 1.8, 0.42, "#ff9d2e", 2.0),
+                             (0, 0.6, 1.4, 0.36, "#ffd34d", 2.6)):
+        k.sphere(q, (x, y, q * 0.8), c, scale=(1, 0.7, 0.8), emit=e)
+        k.cyl(q * 0.97, h - q * 0.9, (x, y, q * 0.9 + (h - q * 0.9) / 2), c, r2=0.02, sides=20, emit=e, bevel=0.0)
+
+
+def splash(k):
+    """A frozen splash of coffee (fly it with a path)."""
+    r = random.Random(3)
+    k.sphere(0.55, (0, 0, 0), "#6b3d1c", scale=(1.5, 1.2, 0.8), rough=0.1)
+    for i in range(26):
+        a = r.uniform(0, 6.28)
+        d = r.uniform(0.4, 1.5)
+        k.sphere(r.uniform(0.08, 0.3), (d * math.cos(a), r.uniform(-1.2, 0.6), d * 0.7 * math.sin(a)), "#6b3d1c",
+                 scale=(1, 1.7, 1), rough=0.1)
+
+
+def barbell(k):
+    k.cyl(0.09, 6.4, (0, 0, 0), "#ced4da", rot=(0, 90, 0), sides=14, rough=0.2)
+    for s in (1, -1):
+        for x, q, c in ((2.35, 1.0, "#23262b"), (2.65, 1.0, "#c92a2a"), (2.92, 0.7, "#23262b")):
+            k.cyl(q, 0.26, (s * x, 0, 0), c, rot=(0, 90, 0), sides=30, rough=0.5)
+
+
+def moving_box(k):
+    k.box((2.2, 1.9, 1.6), (0, 0, 0.8), "#c08b52", rough=0.9)
+    k.box((0.36, 1.94, 1.63), (0, 0, 0.8), "#e3c08d", rough=0.6, bevel=0.0)
+
+
+def party_table(k):
+    k.box((8.2, 3.2, 0.3), (0, 0, 2.55), "#ffffff", rough=0.7)
+    k.box((8.0, 3.0, 2.4), (0, 0, 1.2), "#f8f0ff", rough=0.9)
+    for i, c in enumerate(("#e5383b", "#ff8c1a", "#ffd60a", "#2fb344", "#2f6fed", "#8f3fd1")):
+        k.box((1.34, 0.08, 0.5), (-3.34 + 1.336 * i, 1.6, 2.2), c, rough=0.8, bevel=0.0)
+
+
+def cafe_table(k):
+    k.cyl(1.9, 0.22, (0, 0, 2.75), "#8a5a30", sides=36)
+    k.cyl(0.2, 2.7, (0, 0, 1.35), "#2b2d33", sides=14)
+    k.cyl(1.0, 0.14, (0, 0, 0.07), "#2b2d33", sides=26)
+
+
+def stool(k):
+    k.cyl(0.95, 0.3, (0, 0, 1.4), "#c0392b", sides=28)
+    k.cyl(0.16, 1.3, (0, 0, 0.65), "#2b2d33", sides=12)
+    k.cyl(0.7, 0.1, (0, 0, 0.05), "#2b2d33", sides=20)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
-    "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
+    "fire torch pride_flag bouquet heart cake_party cake_plain cake_smash cargo_pants shorts_line splash barbell moving_box "
+    "party_table cafe_table stool lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon big_bell big_bell_bare bell_hammer slipper fence_panel fence_gate front_door door_curtain police_car police_radio cake cake_out cage glass_wall hospital_door lock_bar vial syringe drop wall_photo hospital_bed pizza_pan stove ladle pencil room_door").split()}

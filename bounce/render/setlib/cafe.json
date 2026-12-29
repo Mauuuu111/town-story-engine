@@ -1,0 +1,14 @@
+{
+  "use": "coffee shop, cafe, barista, date",
+  "look": "room",
+  "surface": "wood",
+  "ambience": null,
+  "stage": [
+    -12,
+    -5,
+    12,
+    9
+  ],
+  "lanes": [],
+  "spots": []
+}

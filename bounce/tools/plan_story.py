@@ -457,9 +457,29 @@ def add_horde(S, b, at, seed):
             yaw = math.degrees(math.atan2(-dx, dy))
             a = S.actor(crowd._name(S), avatar=pool[(i + k) % len(pool)], x=sx, y=sy, yaw=yaw)
             a.extra = True
-            a.zombie = True
-            a.face(-0.1, h.get("face") or r.choice(("zombie", "zombie_bite", "zombie_bite")))
-            undead(a, seed * 50 + k * 20 + i)
+            if h.get("people"):                          # "people": true = normal folks ("hold": "torch", "face": [...])
+                fs = h.get("face") or ["neutral", "happy", "smug"]
+                a.face(-0.1, r.choice(fs) if isinstance(fs, list) else fs)
+                its = h.get("hold")
+                its = its if isinstance(its, list) else [its]
+                it = its[i % len(its)]
+                if it:
+                    hold_item(a, it, 0.0, S.duration)
+                    up, ph = h.get("arm", 92) + r.uniform(-8, 10), r.uniform(0, 6.28)
+                    amp, w_ = h.get("sway", 5), h.get("rate", 5.0)
+
+                    @a.layer
+                    def fn(actor, t, up=up, ph=ph, amp=amp, w_=w_):
+                        return {"rarm.swing": up + amp * math.sin(w_ * t + ph)}
+                if h.get("hop"):                         # "hop": 0.5 = bounces on the spot, that often
+                    tj = r.uniform(0, 0.4)
+                    while tj < S.duration - 0.3:
+                        J.hop(a, tj, scene=S)
+                        tj += h["hop"] + r.uniform(0, 0.15)
+            else:
+                a.zombie = True
+                a.face(-0.1, h.get("face") or r.choice(("zombie", "zombie_bite", "zombie_bite")))
+                undead(a, seed * 50 + k * 20 + i)
             if h.get("knock"):                           # "knock": ["w1", 0.5]: everyone raises a fist and hits at those times
                 knock_layer(a, [at(q) for q in h["knock"]], r.uniform(-.03, .03))
             moving = not h.get("freeze") and ("to" in h or "walk" in h or h.get("wander"))
@@ -586,6 +606,8 @@ def _depth_at(a, t):
 def build_beat(plan, i):
     global BELLY
     BELLY = plan.p.get("belly", True)
+    if plan.p.get("extras"):                           # "extras": [...] = who may walk by in this video
+        crowd.EXTRAS[:] = plan.p["extras"]
     b = plan.p["beats"][i]
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
@@ -684,6 +706,13 @@ def build_beat(plan, i):
             FL.fall_back(a, t, scene=S)
             S.effect(t + 0.2, "sfx", name="thud", gain=0.8)
             falls.append((t + 0.2, a))
+        elif verb == "kick":                         # right leg winds up and snaps out to hip height at t
+            @a.layer
+            def fn(actor, tt, t0=t):
+                u = tt - t0
+                k = (-28 * (u + 0.3) / 0.22 if -0.3 < u <= -0.08 else -28 + 126 * (u + 0.08) / 0.08 if -0.08 < u <= 0
+                     else 98 if 0 < u <= 0.38 else 98 * (1 - (u - 0.38) / 0.22) if 0.38 < u <= 0.6 else 0)
+                return {"rleg.swing": k, "torso.pitch": -max(0, k) * 0.12, "larm.raise": max(0, k) * 0.4}
         elif verb == "slide":
             slide(a, t, d.get("dist", 6.0), d.get("dur", 0.55))
             S.effect(t + 0.1, "sfx", name="whoosh", gain=0.5)

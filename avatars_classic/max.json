@@ -1,0 +1,19 @@
+{
+  "name": "max",
+  "role": "Max, 24, the only straight guy in town",
+  "height": 1.14,
+  "body_colors": {
+    "head": "#E0AC86",
+    "torso": "#E0AC86",
+    "left_arm": "#E0AC86",
+    "right_arm": "#E0AC86",
+    "left_leg": "#E0AC86",
+    "right_leg": "#E0AC86"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    63690008
+  ],
+  "shirt": "assets/generated/clothes/max_tee.png",
+  "pants": "assets/generated/clothes/cargo_shorts.png"
+}

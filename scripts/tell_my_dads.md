@@ -1,0 +1,8 @@
+# I Have To Tell My Dads
+length: ~81 s, one video, no part cards. Adam voice (ElevenLabs), 1x, cuss words kept (no bleeps, the user asked).
+rule: In this town, everybody is gay. Except me. The joke is on the narrator, never on anybody being gay.
+cast (everybody is an adult): I (Max, 24 = max), Dad (dad), Other Dad (dad_two), Grandma (grandma), Barb (barb), Zoe (zoe_c), Chad (chad), the mayor (mayor), the mailman (fogg)
+callbacks: the cargo shorts; everybody likes Chad; the dropped cake -> the new cake
+
+## Script
+In this town, everybody is gay. And last night, I kissed a girl. Shit. The mayor married the mailman. The statue in the park is two dudes holding hands. Even the damn pigeons are gay. My grandma has a girlfriend named Barb. Barb is eighty-four, and she will kick your ass. I'm twenty-four. My dads have set me up with forty-six guys. I felt nothing. Not even for Chad. Everybody likes Chad. Then Zoe moved here. She spilled coffee all over me, and I thought, oh, hell no. I like her. We hid it for three weeks. I told everyone she was my gym buddy. Bro, look at me. I've never been to a gym. Then Grandma caught us kissing behind the bakery. She dropped the whole damn cake. By sunset, the entire town was on my lawn. With torches. So I said it. "Dad. Other Dad. I'm straight." Silence. Somebody fainted. It was Chad. Dad walked right up to me. "Son, we know." "Since when?!" "You own nine pairs of cargo shorts." The torches were for my party. There was a new cake. It said, "Congrats on being straight, dumbass." Dad hugged me. "We don't give a shit who you love. Just burn the damn shorts." Then Zoe said, "In my old town, everybody's straight. Except my brother." Chad sat up. "Is he single?"

@@ -1,0 +1,14 @@
+{
+  "use": "behind the bakery, alley, back door",
+  "look": "day",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [
+    -12,
+    -5,
+    12,
+    9
+  ],
+  "lanes": [],
+  "spots": []
+}

@@ -537,7 +537,8 @@
    ],
    "need": [
     "verb:give",
-    "verb:beam", "held:vial"
+    "verb:beam",
+    "held:vial"
    ]
   },
   {
@@ -819,7 +820,11 @@
     "clinic"
    ],
    "need": [
-    "set:doctor_office", "set:hospital", "set:hospital_front", "set:hospital_hall", "set:hospital_booth",
+    "set:doctor_office",
+    "set:hospital",
+    "set:hospital_front",
+    "set:hospital_hall",
+    "set:hospital_booth",
     "verb:scoop"
    ]
   },
@@ -901,7 +906,8 @@
    ],
    "need": [
     "verb:photo",
-    "prop:shelf_photo", "prop:wall_photo",
+    "prop:shelf_photo",
+    "prop:wall_photo",
     "held:camera"
    ]
   },
@@ -959,7 +965,8 @@
     "set:maze_deadend",
     "set:maze_exit",
     "set:maze_aerial",
-    "prop:maze_slab", "prop:wall_photo"
+    "prop:maze_slab",
+    "prop:wall_photo"
    ]
   },
   {
@@ -1039,7 +1046,8 @@
     "blasted"
    ],
    "need": [
-    "verb:beam", "held:vial",
+    "verb:beam",
+    "held:vial",
     "glow:beam"
    ]
   },
@@ -1058,11 +1066,65 @@
    ],
    "need": [
     "verb:give",
-    "verb:beam", "held:vial",
+    "verb:beam",
+    "held:vial",
     "verb:point",
     "verb:wave",
     "verb:pose",
     "verb:hug"
+   ]
+  },
+  {
+   "words": [
+    "cake"
+   ],
+   "need": [
+    "prop:cake",
+    "held:cake",
+    "held:cake_plain"
+   ]
+  },
+  {
+   "words": [
+    "torch",
+    "torches"
+   ],
+   "need": [
+    "held:torch",
+    "prop:torch"
+   ]
+  },
+  {
+   "words": [
+    "shorts"
+   ],
+   "need": [
+    "prop:cargo shorts",
+"prop:shorts"
+   ]
+  },
+  {
+   "words": [
+    "gym"
+   ],
+   "need": [
+    "set:gym"
+   ]
+  },
+  {
+   "words": [
+    "bakery"
+   ],
+   "need": [
+    "set:bakery"
+   ]
+  },
+  {
+   "words": [
+    "party"
+   ],
+   "need": [
+    "prop:party"
    ]
   }
  ]

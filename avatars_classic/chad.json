@@ -1,0 +1,19 @@
+{
+  "name": "chad",
+  "role": "Chad, 26. Everybody likes Chad",
+  "height": 1.28,
+  "body_colors": {
+    "head": "#D9A27A",
+    "torso": "#D9A27A",
+    "left_arm": "#D9A27A",
+    "right_arm": "#D9A27A",
+    "left_leg": "#D9A27A",
+    "right_leg": "#D9A27A"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    14603381296
+  ],
+  "shirt": "assets/generated/clothes/chad_tank.png",
+  "pants": 7718540287
+}

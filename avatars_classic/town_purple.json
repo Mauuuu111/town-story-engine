@@ -1,0 +1,19 @@
+{
+  "name": "town_purple",
+  "role": "a grown-up in town (rainbow tee)",
+  "height": 1.15,
+  "body_colors": {
+    "head": "#E0AC86",
+    "torso": "#E0AC86",
+    "left_arm": "#E0AC86",
+    "right_arm": "#E0AC86",
+    "left_leg": "#E0AC86",
+    "right_leg": "#E0AC86"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    11111488248
+  ],
+  "shirt": "assets/generated/clothes/tee_5.png",
+  "pants": 6432414011
+}
