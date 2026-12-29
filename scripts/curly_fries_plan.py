@@ -74,7 +74,7 @@ add('And when Doug hugs his best friend, he yells, "I have a wife!"', look="day"
 # ---- the dates
 add("I'm twenty-six.", set="kitchen", place={"finn": [0, 0, 0]}, do=[face("finn", "neutral"), pose("finn", {"arms.raise": [40, 40], "arms.swing": [30, 30]}, "w1")], shots=[cam(0.0, [0.6, 9.4, 4.4], [0, 0, 4.1], 44, "push", 0.3)])
 add("Mom has set me up with", set="kitchen", place={"finn": [1.7, 0.6, 0], "mom": [-1.9, 0, 0]}, contacts=[["finn", "mom", 0.0, "end"]], do=[face("finn", "worried"), face("mom", "joy"), pose("mom", {"arms.swing": [94, 94], "arms.raise": [-20, -20]}, -0.3), do("mom", "hop", 0.1), do("mom", "hop", 0.55), look("finn", 0.2, -26, 0)], shots=[cam(0.0, [0.2, 11.4, 4.7], [0, 0, 4.2], 54, "push", 0.25)])
-add("thirty-one girls.", set=RD, look="day", props=[ROAD], horde=[crowd(31, (-9.4, -32, 9.0, 1.5), WOMEN, ("love", "happy", "joy", "grin"), gap=4.6, gapy=4.8, hold="bouquet", arm=62, sway=6, hop=0.75, seed=6)], not_shown={"thirty-one": "31 of them are standing there"}, shots=[cam(0.0, [2.0, 15.0, 10.5], [0, -5, 2.0], 58, "push", 0.3)])
+add("thirty-one girls.", set=RD, look="day", props=[ROAD], horde=[crowd(31, (-9.4, -32, 9.0, 1.5), WOMEN, ("love", "happy", "joy", "grin"), gap=4.6, gapy=4.8, hold="bouquet", arm=62, sway=6, hop=0.75, seed=7)], not_shown={"thirty-one": "31 of them are standing there"}, shots=[cam(0.0, [2.0, 15.0, 10.5], [0, -5, 2.0], 58, "push", 0.3)])
 MENU = pr("straight_menu", 0, -8.25, 8.2, name="menu")
 TBL = [MENU, {"prop": "cafe_table", "name": "table", "pos": [0, -0.6, 0]}]
 DT = {"finn": [2.9, 0, 40], "date": [-2.9, 0, -40]}
