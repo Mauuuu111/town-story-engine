@@ -1189,15 +1189,15 @@ def banana_straight(k):
 
 def banana_crate(k):
     """A fruit stand crate with a row of ruler-straight bananas, front +y."""
-    k.box((7.0, 2.4, 2.6), (0, -0.2, 1.3), "#a9713c", rough=0.9)
-    for z in (0.7, 1.5, 2.3):
+    k.box((7.0, 2.4, 1.5), (0, -0.2, 0.75), "#a9713c", rough=0.9)
+    for z in (0.45, 1.2):
         k.box((7.1, 0.12, 0.5), (0, 1.04, z), "#c48d55", rough=0.9)
     for i in range(9):
         sub = Kit(k.name + "_b")
         banana_straight(sub)
         sub.root.parent = k.root
-        sub.root.location = (-2.9 + 0.725 * i, -0.1, 2.3)
-        sub.root.scale = (1.35, 1.35, 1.45)
+        sub.root.location = (-2.9 + 0.725 * i, 0.2, 1.3)
+        sub.root.scale = (1.1, 1.1, 0.95)
 
 
 def umbrella(k):
@@ -1261,7 +1261,13 @@ def fire_poster(k):
 def phone_big(k):
     """My sister's texts on a huge phone."""
     k.box((4.7, 0.4, 9.0), (0, 0, 4.5), "#1b1d22", rough=0.3, bevel=0.2)
-    _picture(k, "phone_sister.png", 4.3, 8.4, (0, 0.215, 4.5), emit=0.55)
+    _picture(k, "phone_sister.png", 4.3, 8.4, (0, 0.215, 4.5), emit=0.12)
+
+
+def straight_menu(k):
+    """The cafe menu board of Straightville (hangs over the cafe set's own board)."""
+    k.box((12.1, 0.1, 6.1), (0, 0, 0), "#22302a", bevel=0.0)
+    _picture(k, "menu_straight.png", 12.0, 6.0, (0, 0.07, 0), emit=0.4)
 
 
 def stopwatch(k):
@@ -1311,7 +1317,7 @@ def tumbleweed(k):
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "curly_fry curly_fries fry_feast banana_straight banana_crate umbrella straight_road big_ruler town_sign wanted_poster fire_poster "
-    "phone_big stopwatch grill steak sheriff_hat tumbleweed "
+    "phone_big straight_menu stopwatch grill steak sheriff_hat tumbleweed "
     "fire torch pride_flag bouquet heart cake_party cake_plain cake_smash cargo_pants shorts_line splash barbell moving_box "
     "party_table cafe_table stool lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "

@@ -822,9 +822,12 @@ def _behind_ok(x, y):
     return _lane_ok(x, y, 16.0, 22.0)
 
 
+CLEAR_LANE = False      # True (a straight_road prop is in the shot): no trees or builds on the road running to -y
+
+
 def _lane_ok(x, y, half=9.0, r0=22.0):
     """Outside the action radius and outside a lane toward the default camera (+y, az 0)."""
-    if math.hypot(x, y) < r0:
+    if math.hypot(x, y) < r0 or (CLEAR_LANE and y < 0 and abs(x) < 17):
         return False
     return not (y > 0 and abs(x) < half + 0.15 * y)
 
@@ -935,7 +938,9 @@ def _baseplate_set(rng, night):
     for i in range(90):         # far ring (hazed): fills the horizon everywhere
         a = rng.uniform(0, 2 * math.pi)
         r = rng.uniform(95, 220)
-        voxel_pine(B, math.cos(a) * r, math.sin(a) * r, rng.uniform(2.0, 3.6), leaf, trunk)
+        s_ = rng.uniform(2.0, 3.6)
+        if not (CLEAR_LANE and math.sin(a) < 0 and abs(math.cos(a) * r) < 24):
+            voxel_pine(B, math.cos(a) * r, math.sin(a) * r, s_, leaf, trunk)
     if not night:
         cols = ["#f2c14e", "#e86a5c", "#7cc3e8", "#b58be0", "#f5f0e6", "#8fd18b"]
         cm = [mat("bldg%d" % i, c, 0.7) for i, c in enumerate(cols)]

@@ -111,6 +111,7 @@ cam.data.clip_end = 5000
 cam.rotation_mode = "QUATERNION"
 
 # ------------------------------------------------------------------ set
+bsets.CLEAR_LANE = any(p.get("prop") == "straight_road" or p.get("kind") == "straight_road" for p in data.get("props", []))
 SET = bsets.build(SET_NAME, scene, LOOK)
 for p in data.get("props", []):
     bsets.prop(p, data["fps"])

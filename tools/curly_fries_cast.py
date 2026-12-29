@@ -145,11 +145,15 @@ def pictures():
     d.text((500, 90), "HOT STUFF", font=font(160), fill="#ffffff", anchor="mm", stroke_width=10, stroke_fill="#7a1f00")
     im.save(G + "/poster_firefighter.png")
     im = Image.new("RGB", (900, 1700), "#ffffff"); d = ImageDraw.Draw(im); d.rectangle([0, 0, 900, 220], fill="#f1f3f5"); d.ellipse([375, 24, 525, 174], fill="#c92a2a"); d.text((450, 100), "Z", font=font(110), fill="#fff", anchor="mm"); d.text((450, 196), "ZOE", font=font(42), fill="#495057", anchor="mm")
-    y = 290
+    y = 420
     for t in ("sending you", "a man"):
-        w = d.textlength(t, font=font(120, 500)); d.rounded_rectangle([40, y, 110 + w, y + 180], 66, fill="#e5e5ea"); d.text((75, y + 90), t, font=font(120, 500), fill="#111", anchor="lm"); y += 200 if t != "sending you" else 196
-    d.rounded_rectangle([420, y + 20, 860, y + 180], 66, fill="#2f9bff"); d.text((640, y + 100), "a WHAT", font=font(100, 600), fill="#fff", anchor="mm")
+        w = d.textlength(t, font=font(138, 600)); d.rounded_rectangle([40, y, 110 + w, y + 230], 80, fill="#c9ccd4"); d.text((75, y + 115), t, font=font(138, 600), fill="#111", anchor="lm"); y += 262
+    d.rounded_rectangle([250, y + 60, 860, y + 290], 80, fill="#2f9bff"); d.text((555, y + 175), "a WHAT", font=font(138, 600), fill="#fff", anchor="mm")
     im.save(G + "/phone_sister.png")
+    im = Image.open(G + "/cafe_menu.png").convert("RGB"); d = ImageDraw.Draw(im); d.rectangle([40, 40, 1160, 600], fill=im.getpixel((60, 60)))
+    d.text((600, 100), "MANLY COFFEE", font=font(118), fill="#ffe3c2", anchor="mm")
+    for i, (a, b) in enumerate((("black", "$4"), ("blacker", "$5"), ("just beans", "$6"), ("latte", "ILLEGAL"))): d.text((110, 240 + 96 * i), a, font=font(80, 600), fill="#fff", anchor="lm"); d.text((1090, 240 + 96 * i), b, font=font(80), fill="#ff6b5e" if i == 3 else "#ffcf5a", anchor="rm")
+    im.save(G + "/menu_straight.png")
     im = Image.new("RGB", (512, 512), "#fff"); d = ImageDraw.Draw(im); d.text((256, 266), "9", font=font(430), fill="#c92a2a", anchor="mm"); im.save(G + "/watch_nine.png")
 
 
