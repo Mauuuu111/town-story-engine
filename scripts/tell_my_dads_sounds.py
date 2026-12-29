@@ -33,7 +33,7 @@ for k, t in enumerate((b(5, 0.02), w(5, 3))): cue(t, "bird_%d" % k, -8, anchor="
 for wi in (1, 2): hit(w(5, wi), "hit_soft_light_%d" % wi, -10)
 cl(b(6, 0.15), 1, -13); boom(w(6, 6), -10, 0.6)
 # 7-8 the kick
-cue(w(8, 3, -0.1), "whoosh_1", -5, role="whoosh", anchor="start"); hit(w(8, 3, 0.04), "punch_epic_1", 1); hit(w(8, 3, 0.05), "punch_2", -1); hit(w(8, 3, 0.36), "bodyfall_1", -2)
+cue(w(8, 3, -0.1), "whoosh_1", -5, role="whoosh", anchor="start"); hit(w(8, 3, 0.04), "punch_epic_1", 1); hit(w(8, 3, 0.05), "punch_2", -1); hit(w(8, 3, 0.36), "bodyfall_1", -7)
 # 10-14 dads, forty-six, chad
 cl(w(10, 3), 4, -9); cue(b(11, 0.0), "whoosh_2", -9, role="whoosh", anchor="start")
 for k in range(5): hit(b(11, 0.05 + 0.08 * k), "stomp_%d" % (k % 4), -13, max_dur=0.4, fade_out=0.15)
@@ -48,7 +48,7 @@ boom(w(17, 4), -8, 0.7); pop(w(18, 1), 4, -9)
 # 19-22 hiding it, the gym
 for k in (0, 1): cue(w(19, 2, 0.04 * k), "whoosh_%d" % k, -8, role="whoosh", anchor="start")
 cl(w(20, 3), 1, -9); hit(w(20, 3, 0.05), "hit_soft_light_2", -12)
-hit(b(22, 0.3), "metal_1", -9, max_dur=0.5, fade_out=0.2); hit(w(22, 5), "metal_heavy_0", 0, max_dur=1.0, fade_out=0.4); hit(w(22, 5, 0.05), "bodyfall_3", -2); hit(w(22, 5, 0.28), "metal_heavy_2", -8, max_dur=0.6, fade_out=0.3)
+hit(b(22, 0.3), "metal_1", -9, max_dur=0.5, fade_out=0.2); hit(w(22, 5), "metal_heavy_0", 0, max_dur=1.0, fade_out=0.4); hit(w(22, 5, 0.05), "bodyfall_3", -2); hit(w(22, 5, 0.28), "metal_heavy_2", -18, max_dur=0.6, fade_out=0.3)
 # 23-24 the cake
 hit(w(23, 2), "hit_soft_2", -8); cl(w(23, 6), 3, -9)
 cue(w(24, 1, -0.02), "whoosh_2", -9, role="whoosh", anchor="start"); hit(w(24, 1, 0.26), "hit_soft_1", 1); hit(w(24, 1, 0.27), "plate_4", -2, max_dur=0.8, fade_out=0.3); cl(w(24, 1, 0.28), 5, -2)
@@ -59,7 +59,7 @@ boom(w(26, 1), -5); cue(b(27, 0.05), "heartbeat", -4, anchor="start", max_dur=1.
 for k in (28, 29): cue(b(k, -0.05), "whoosh_%d" % (k % 3), -13, role="whoosh", anchor="start")
 boom(w(30, 1), -4, 0.8)
 # 32-37 chad faints, nine pairs
-hit(w(32, 1, 0.22), "bodyfall_0", 1); hit(w(32, 1, 0.24), "stomp_2", -5, max_dur=0.5, fade_out=0.2)
+hit(w(32, 1, 0.22), "bodyfall_0", -7); hit(w(32, 1, 0.24), "punch_light_0", -20, max_dur=0.4, fade_out=0.2)
 cl(w(35, 1), 0, -9); cue(b(36, 0.0), "whoosh_1", -11, role="whoosh", anchor="start")
 for k in range(3): cl(w(37, 2, 0.12 * k), k + 1, -5)
 hit(w(37, 2), "wood_knock_1", -8)
@@ -71,7 +71,7 @@ cl(w(41, 1), 4, -5); hit(w(41, 1, 0.1), "hit_soft_light_3", -8)
 for k, t in enumerate((w(43, 1), w(43, 1, 0.35), w(43, 4))): cue(t, "whoosh_%d" % k, -4, role="whoosh", anchor="start", pitch=-5)
 # 44-49 zoe's town, chad is back
 for k in range(3): hit(w(45, 5, 0.03 * k), "stomp_%d" % k, -8, max_dur=0.45, fade_out=0.2)
-pop(w(46, 1), 0, -9); cue(w(47, 1, -0.12), "whoosh_2", -4, role="whoosh", anchor="start"); cl(w(47, 1), 3, -4); hit(w(47, 2), "stomp_0", -6, max_dur=0.4, fade_out=0.2)
+pop(w(46, 1), 0, -9); cue(w(47, 1, -0.12), "whoosh_2", -4, role="whoosh", anchor="start"); cl(w(47, 1), 3, -4); hit(w(47, 2), "hit_soft_light_1", -9, max_dur=0.4, fade_out=0.2)
 pop(b(49, 0.08), 5, -4, pitch=-2)
 
 eng = CLIP + 'sfx_engine.json'
