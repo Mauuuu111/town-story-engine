@@ -1122,8 +1122,196 @@ def stool(k):
     k.cyl(0.7, 0.1, (0, 0, 0.05), "#2b2d33", sides=20)
 
 
+# ------------------------------------------------------------------ curly fries are a felony (2026-12-29)
+FRY, FRY_D = "#f2a72e", "#d98a1c"
+
+
+def _coil(k, turns, R, r, pitch, loc=(0, 0, 0), axis="z", color=FRY, taper=0.0):
+    """A spring-shaped fry: a square-ish tube along a helix (base at loc)."""
+    bm = bmesh.new()
+    n, m = int(turns * 26), 8
+    rows = []
+    for i in range(n + 1):
+        u = i / n
+        a = 2 * math.pi * turns * u
+        q = R * (1 - taper * u)
+        c = (q * math.cos(a), q * math.sin(a), pitch * turns * u)
+        row = []
+        for j in range(m):
+            b = 2 * math.pi * j / m
+            e = r * (1.0 if j % 2 else 1.12)
+            x = (q + e * math.cos(b)) * math.cos(a), (q + e * math.cos(b)) * math.sin(a), c[2] + e * math.sin(b)
+            row.append(bm.verts.new((x[2], x[1], x[0]) if axis == "x" else x))
+        rows.append(row)
+    for i in range(n):
+        for j in range(m):
+            bm.faces.new((rows[i][j], rows[i + 1][j], rows[i + 1][(j + 1) % m], rows[i][(j + 1) % m]))
+    bm.faces.new(rows[0])
+    bm.faces.new(list(reversed(rows[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return k._ob(bm, color, loc, (0, 0, 0), 0.6, 0.12, 0.0, True)
+
+
+def curly_fry(k):
+    """One curly fry standing on end, 1.5 wide x 2.4 tall."""
+    _coil(k, 3.6, 0.55, 0.2, 0.56, (0, 0, 0.2))
+
+
+def curly_fries(k):
+    """A red paper box of curly fries (held or on a table)."""
+    k.box((1.3, 0.8, 1.2), (0, 0, 0.6), "#d6281f", rough=0.7)
+    k.box((1.32, 0.82, 0.28), (0, 0, 0.62), "#ffffff", rough=0.7, bevel=0.0)
+    for i, (x, y, t) in enumerate(((-0.36, 0.08, 2.4), (0.0, -0.1, 3.0), (0.36, 0.1, 2.3), (-0.16, 0.14, 2.0), (0.2, -0.05, 2.7))):
+        _coil(k, t, 0.2, 0.085, 0.34, (x, y, 1.0), color=(FRY, FRY_D)[i % 2])
+
+
+def fry_feast(k):
+    """A long table buried in curly fries."""
+    k.box((8.6, 3.2, 0.3), (0, 0, 2.55), "#ffffff", rough=0.7)
+    for i in range(11):
+        k.box((0.4, 3.24, 0.34), (-4.1 + 0.82 * i, 0, 2.55), "#d6281f", rough=0.7, bevel=0.0)
+    for s in (1, -1):
+        k.box((0.3, 2.6, 2.4), (s * 3.9, 0, 1.2), "#8a5a30", rough=0.8)
+    r = random.Random(4)
+    for i in range(34):
+        x = r.uniform(-3.7, 3.7)
+        h = 1.7 * (1 - abs(x) / 4.6)
+        _coil(k, r.uniform(1.8, 3.2), r.uniform(0.3, 0.46), 0.14, 0.38, (x, r.uniform(-0.9, 1.0), 2.8 + r.uniform(0, h)), axis=("z", "x")[i % 2], color=(FRY, FRY_D)[i % 3 == 0])
+
+
+def banana_straight(k):
+    """A perfectly straight banana (this town takes no chances)."""
+    k.cyl(0.2, 1.7, (0, 0, 1.0), "#ffdd2e", sides=8, rough=0.5, bevel=0.0)
+    k.cyl(0.2, 0.25, (0, 0, 1.96), "#e6c01c", r2=0.09, sides=8)
+    k.cyl(0.07, 0.3, (0, 0, 2.2), "#6b4a16", sides=8)
+    k.cyl(0.08, 0.2, (0, 0, 0.08), "#6b4a16", r2=0.2, sides=8)
+
+
+def banana_crate(k):
+    """A fruit stand crate with a row of ruler-straight bananas, front +y."""
+    k.box((7.0, 2.4, 2.6), (0, -0.2, 1.3), "#a9713c", rough=0.9)
+    for z in (0.7, 1.5, 2.3):
+        k.box((7.1, 0.12, 0.5), (0, 1.04, z), "#c48d55", rough=0.9)
+    for i in range(9):
+        sub = Kit(k.name + "_b")
+        banana_straight(sub)
+        sub.root.parent = k.root
+        sub.root.location = (-2.9 + 0.725 * i, -0.1, 2.3)
+        sub.root.scale = (1.35, 1.35, 1.45)
+
+
+def umbrella(k):
+    """An open umbrella, 5.4 wide, pole through the fist."""
+    k.cyl(0.07, 5.0, (0, 0, 2.5), "#30343c", sides=10)
+    k.torus(0.22, 0.07, (0.22, 0, 0.02), "#7a4a24", rot=(90, 0, 0))
+    for i in range(8):
+        a = 45 * i
+        bm = bmesh.new()
+        p = lambda t, q, z: (q * math.cos(math.radians(t)), q * math.sin(math.radians(t)), z)
+        rows = [[bm.verts.new(p(a, q, z)), bm.verts.new(p(a + 22.5, q * 0.965, z - 0.1 * q / 2.7)), bm.verts.new(p(a + 45, q, z))] for q, z in ((0.05, 5.2), (1.3, 4.9), (2.2, 4.3), (2.75, 3.6))]
+        for r0, r1 in zip(rows, rows[1:]):
+            for j in (0, 1):
+                bm.faces.new((r0[j], r1[j], r1[j + 1], r0[j + 1]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        k._ob(bm, ("#e5383b", "#ffffff")[i % 2], (0, 0, 0), (0, 0, 0), 0.7, 0.08, 0.0, False)
+    k.cyl(0.05, 0.4, (0, 0, 5.35), "#30343c", sides=8)
+
+
+def straight_road(k):
+    """A ruler-straight road running away from the camera (-y) through grass, 12 wide, 300 long."""
+    k.box((400, 340, 0.1), (0, -140, 0.0), "#69b34c", rough=0.95, bevel=0.0)
+    k.box((12, 330, 0.12), (0, -140, 0.03), "#4a4e57", rough=0.9, bevel=0.0)
+    for s in (1, -1):
+        k.box((0.35, 330, 0.13), (s * 5.4, -140, 0.05), "#ffffff", rough=0.7, bevel=0.0)
+        for i in range(16):
+            y = 6 - 15 * i
+            k.cyl(0.45, 3.2, (s * 11, y, 1.6), "#8a5a30", sides=10)
+            k.box((3.4, 3.4, 5.0), (s * 11, y, 5.4), "#3f9142", rough=0.95, bevel=0.3)       # even the trees are square
+    for i in range(40):
+        k.box((0.4, 3.4, 0.14), (0, 14 - 6.5 * i, 0.05), "#ffd60a", rough=0.7, bevel=0.0)
+
+
+def big_ruler(k):
+    """A giant yellow ruler lying along y, 9 long."""
+    k.box((1.3, 9.0, 0.16), (0, 0, 0.08), "#ffd23f", rough=0.5)
+    for i in range(36):
+        w = 0.8 if i % 4 == 0 else 0.4
+        k.box((w, 0.07, 0.02), (0.65 - w / 2, -4.3 + i * 0.246, 0.17), "#23262b", bevel=0.0)
+
+
+def town_sign(k):
+    for x in (-3.6, 3.6):
+        k.box((0.4, 0.4, 8.4), (x, -0.25, 4.2), "#8d99a6", rough=0.5)
+    k.box((10.2, 0.25, 6.2), (0, 0, 6.2), "#e9ecef", rough=0.5)
+    _picture(k, "sign_straightville.png", 9.9, 5.95, (0, 0.14, 6.2), emit=0.25)
+
+
+def wanted_poster(k):
+    k.box((0.5, 0.5, 9.0), (0, -0.3, 4.5), "#7a5230", rough=0.9)
+    k.box((5.3, 0.2, 7.0), (0, 0, 5.4), "#a9713c", rough=0.9)
+    _picture(k, "poster_wanted.png", 4.9, 6.55, (0, 0.12, 5.4), emit=0.25)
+
+
+def fire_poster(k):
+    """The giant firefighter poster, base on the floor against the wall."""
+    k.box((6.2, 0.12, 9.2), (0, 0, 4.6), "#ffffff", rough=0.8, bevel=0.0)
+    _picture(k, "poster_firefighter.png", 5.9, 8.85, (0, 0.08, 4.6), emit=0.25)
+
+
+def phone_big(k):
+    """My sister's texts on a huge phone."""
+    k.box((4.7, 0.4, 9.0), (0, 0, 4.5), "#1b1d22", rough=0.3, bevel=0.2)
+    _picture(k, "phone_sister.png", 4.3, 8.4, (0, 0.215, 4.5), emit=0.55)
+
+
+def stopwatch(k):
+    k.cyl(0.95, 0.3, (0, 0, 1.0), "#c9ced6", rot=(90, 0, 0), sides=36, rough=0.25)
+    k.box((0.28, 0.28, 0.4), (0, 0, 2.05), "#c92a2a", rough=0.4)
+    _picture(k, "watch_nine.png", 1.15, 1.15, (0, 0.17, 1.0), emit=0.4)
+
+
+def grill(k):
+    """A round kettle grill with a steak-ready grate, 3.4 high."""
+    k.sphere(1.6, (0, 0, 2.6), "#22252b", scale=(1, 1, 0.7), rough=0.3)
+    k.cyl(1.62, 0.12, (0, 0, 2.95), "#3b3f47", sides=36)
+    k.cyl(1.45, 0.06, (0, 0, 3.04), "#ff6a1a", sides=36, emit=1.6)
+    for i in range(9):
+        x = -1.3 + 0.325 * i
+        k.box((0.09, 2 * math.sqrt(max(0.05, 1.5 ** 2 - x * x)), 0.09), (x, 0, 3.14), "#aeb4bd", rough=0.3, bevel=0.0)
+    for i in range(3):
+        a = math.radians(30 + 120 * i)
+        k.box((0.18, 0.18, 2.1), (0.95 * math.cos(a), 0.95 * math.sin(a), 1.0), "#aeb4bd", rough=0.3)
+
+
+def steak(k):
+    k.cyl(0.95, 0.34, (0, 0, 0.17), "#7a3420", sides=22, bevel=0.1)
+    k.cyl(0.55, 0.36, (0.75, 0.25, 0.17), "#7a3420", sides=18, bevel=0.1)
+    k.cyl(0.99, 0.2, (0, 0, 0.15), "#e8cdb0", sides=22, bevel=0.06)
+    k.box((0.7, 0.16, 0.38), (0.25, 0.1, 0.17), "#f4ead9", rot=(0, 0, 30), bevel=0.04)
+    for i in range(-2, 3):
+        k.box((0.1, 1.4 - abs(i) * 0.25, 0.02), (i * 0.32, 0, 0.35), "#3b1a10", bevel=0.0)
+
+
+def sheriff_hat(k):
+    """The sheriff's hat held upside down like a bowl, with the evidence in it."""
+    k.cyl(0.85, 1.15, (0, 0, 0.6), "#b28652", r2=1.05, sides=36, rough=0.9)
+    k.torus(1.05, 0.05, (0, 0, 1.1), "#3e2818")
+    k.cyl(1.85, 0.12, (0, 0, 1.2), "#b28652", sides=40, rough=0.9)
+    k.cyl(0.98, 0.04, (0, 0, 1.27), "#3a2a1b", sides=36)
+    _coil(k, 3.2, 0.46, 0.17, 0.5, (0, 0, 1.2))
+
+
+def tumbleweed(k):
+    """The only curvy thing left in town."""
+    r = random.Random(2)
+    for i in range(13):
+        k.torus(r.uniform(0.75, 1.15), 0.045, (0, 0, 1.15), ("#a9814a", "#8a6636", "#c09a5e")[i % 3], rot=(r.uniform(0, 180), r.uniform(0, 180), 0), ring=5)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
+    "curly_fry curly_fries fry_feast banana_straight banana_crate umbrella straight_road big_ruler town_sign wanted_poster fire_poster "
+    "phone_big stopwatch grill steak sheriff_hat tumbleweed "
     "fire torch pride_flag bouquet heart cake_party cake_plain cake_smash cargo_pants shorts_line splash barbell moving_box "
     "party_table cafe_table stool lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "

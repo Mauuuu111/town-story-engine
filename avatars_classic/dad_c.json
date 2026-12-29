@@ -1,0 +1,20 @@
+{
+  "name": "dad_c",
+  "role": "Finn's dad, the king of the grill",
+  "height": 1.22,
+  "body_colors": {
+    "head": "#F0C3A2",
+    "torso": "#F0C3A2",
+    "left_arm": "#F0C3A2",
+    "right_arm": "#F0C3A2",
+    "left_leg": "#F0C3A2",
+    "right_leg": "#F0C3A2"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    86095903432829,
+    63690008
+  ],
+  "shirt": "assets/generated/clothes/dad_grill.png",
+  "pants": 7718540287
+}

@@ -1,0 +1,19 @@
+{
+  "name": "lady_4",
+  "role": "a grown-up woman in town",
+  "height": 1.1,
+  "body_colors": {
+    "head": "#8D5A3B",
+    "torso": "#8D5A3B",
+    "left_arm": "#8D5A3B",
+    "right_arm": "#8D5A3B",
+    "left_leg": "#8D5A3B",
+    "right_leg": "#8D5A3B"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    74692916709346
+  ],
+  "shirt": "assets/generated/clothes/lady_4.png",
+  "pants": 6432414011
+}

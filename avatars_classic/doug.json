@@ -1,0 +1,20 @@
+{
+  "name": "doug",
+  "role": "Doug. He has a wife",
+  "height": 1.22,
+  "body_colors": {
+    "head": "#E0AC86",
+    "torso": "#E0AC86",
+    "left_arm": "#E0AC86",
+    "right_arm": "#E0AC86",
+    "left_leg": "#E0AC86",
+    "right_leg": "#E0AC86"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    18612807700,
+    63690008
+  ],
+  "shirt": "assets/generated/clothes/doug_wife.png",
+  "pants": 7718540287
+}
